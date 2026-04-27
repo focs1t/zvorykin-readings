@@ -2,20 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiFetch, formatApiError } from '../api.js';
 
-const CONFERENCE_STATUSES = [
-  'DRAFT',
-  'ACCEPTING_SUBMISSIONS',
-  'FINAL_REVIEW',
-  'SUBMISSIONS_CLOSED',
-  'IN_PROGRESS',
-  'COMPLETED',
-];
-
-function padIsoLocal(s) {
-  if (!s) return s;
-  return s.length === 16 ? `${s}:00` : s;
-}
-
 export default function Admin() {
   const [tab, setTab] = useState('users');
   const [err, setErr] = useState('');
@@ -26,7 +12,6 @@ export default function Admin() {
   const [worksPage, setWorksPage] = useState(null);
   const [worksPageNum, setWorksPageNum] = useState(0);
   const [directions, setDirections] = useState([]);
-  const [conferences, setConferences] = useState([]);
 
   const [dirForm, setDirForm] = useState({ code: '', name: '', description: '', reviewerId: '' });
   const [revForm, setRevForm] = useState({
@@ -38,17 +23,7 @@ export default function Admin() {
     organization: '',
     directionId: '',
   });
-  const [confForm, setConfForm] = useState({
-    title: '',
-    description: '',
-    directionId: '',
-    submissionStartDate: '',
-    submissionEndDate: '',
-    readingStartDate: '',
-    readingEndDate: '',
-  });
   const [assign, setAssign] = useState({ directionId: '', reviewerId: '' });
-  const [forceConf, setForceConf] = useState({ id: '', status: 'DRAFT' });
   const [delWorkId, setDelWorkId] = useState('');
   const [delUserId, setDelUserId] = useState('');
 
@@ -71,11 +46,6 @@ export default function Admin() {
     const w = await apiFetch(`/api/admin/works?page=${page}&size=15`);
     setWorksPage(w);
     setWorksPageNum(page);
-  }
-
-  async function loadConferences() {
-    const c = await apiFetch('/api/conferences');
-    setConferences(c || []);
   }
 
   useEffect(() => {
@@ -140,22 +110,6 @@ export default function Admin() {
     };
   }, [tab]);
 
-  useEffect(() => {
-    if (tab !== 'conferences') return;
-    let c = false;
-    (async () => {
-      try {
-        await loadConferences();
-        await loadDirections();
-      } catch (ex) {
-        if (!c) setErr(formatApiError(ex.body || ex));
-      }
-    })();
-    return () => {
-      c = true;
-    };
-  }, [tab]);
-
   async function createDirection(e) {
     e.preventDefault();
     setErr('');
@@ -170,7 +124,7 @@ export default function Admin() {
           reviewerId: dirForm.reviewerId ? Number(dirForm.reviewerId) : undefined,
         }),
       });
-      setOk('Направление создано');
+      setOk('Секция создана');
       setDirForm({ code: '', name: '', description: '', reviewerId: '' });
       await loadDirections();
     } catch (ex) {
@@ -228,47 +182,6 @@ export default function Admin() {
     }
   }
 
-  async function createConference(e) {
-    e.preventDefault();
-    setErr('');
-    setOk('');
-    try {
-      await apiFetch('/api/conferences', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: confForm.title,
-          description: confForm.description || undefined,
-          directionId: Number(confForm.directionId),
-          submissionStartDate: padIsoLocal(confForm.submissionStartDate),
-          submissionEndDate: padIsoLocal(confForm.submissionEndDate),
-          readingStartDate: padIsoLocal(confForm.readingStartDate),
-          readingEndDate: padIsoLocal(confForm.readingEndDate),
-        }),
-      });
-      setOk('Чтения созданы');
-      await loadConferences();
-    } catch (ex) {
-      setErr(formatApiError(ex.body || ex));
-    }
-  }
-
-  async function forceConferenceStatus(e) {
-    e.preventDefault();
-    if (!forceConf.id) return;
-    setErr('');
-    setOk('');
-    try {
-      await apiFetch(
-        `/api/conferences/${forceConf.id}/status?status=${encodeURIComponent(forceConf.status)}`,
-        { method: 'PATCH' }
-      );
-      setOk('Статус обновлён');
-      await loadConferences();
-    } catch (ex) {
-      setErr(formatApiError(ex.body || ex));
-    }
-  }
-
   async function deleteWork(e) {
     e.preventDefault();
     if (!delWorkId) return;
@@ -321,13 +234,12 @@ export default function Admin() {
       </div>
 
       <div className="tabs">
-        {['users', 'reviewers', 'works', 'directions', 'conferences'].map((t) => (
+        {['users', 'reviewers', 'works', 'directions'].map((t) => (
           <button key={t} type="button" className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
             {t === 'users' && 'Пользователи'}
             {t === 'reviewers' && 'Рецензенты'}
             {t === 'works' && 'Работы'}
-            {t === 'directions' && 'Направления'}
-            {t === 'conferences' && 'Чтения'}
+            {t === 'directions' && 'Секции'}
           </button>
         ))}
       </div>
@@ -413,7 +325,7 @@ export default function Admin() {
               />
             </div>
             <div className="field">
-              <label>Назначить на направление (необязательно)</label>
+              <label>Назначить на секцию (необязательно)</label>
               <select
                 value={revForm.directionId}
                 onChange={(e) => setRevForm({ ...revForm, directionId: e.target.value })}
@@ -507,7 +419,7 @@ export default function Admin() {
 
       {tab === 'directions' && (
         <div className="card">
-          <h3>Новое направление</h3>
+          <h3>Новая секция</h3>
           <form onSubmit={createDirection}>
             <div className="field">
               <label>Код (например GF)</label>
@@ -559,7 +471,7 @@ export default function Admin() {
                 onChange={(e) => setAssign({ ...assign, directionId: e.target.value })}
                 required
               >
-                <option value="">Направление</option>
+                <option value="">Секция</option>
                 {directions.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.code}
@@ -589,119 +501,6 @@ export default function Admin() {
             {directions.map((d) => (
               <li key={d.id}>
                 #{d.id} {d.code} — {d.name} (рецензент: {d.reviewer?.email || '—'})
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {tab === 'conferences' && (
-        <div className="card">
-          <h3>Новые чтения</h3>
-          <p className="mono">Даты в формате локального времени браузера.</p>
-          <form onSubmit={createConference}>
-            <div className="field">
-              <label>Тема</label>
-              <input
-                value={confForm.title}
-                onChange={(e) => setConfForm({ ...confForm, title: e.target.value })}
-                required
-              />
-            </div>
-            <div className="field">
-              <label>Описание</label>
-              <textarea
-                value={confForm.description}
-                onChange={(e) => setConfForm({ ...confForm, description: e.target.value })}
-              />
-            </div>
-            <div className="field">
-              <label>Направление</label>
-              <select
-                value={confForm.directionId}
-                onChange={(e) => setConfForm({ ...confForm, directionId: e.target.value })}
-                required
-              >
-                <option value="">—</option>
-                {directions.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.code} — {d.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label>Начало приёма работ</label>
-              <input
-                type="datetime-local"
-                value={confForm.submissionStartDate}
-                onChange={(e) => setConfForm({ ...confForm, submissionStartDate: e.target.value })}
-                required
-              />
-            </div>
-            <div className="field">
-              <label>Конец приёма работ</label>
-              <input
-                type="datetime-local"
-                value={confForm.submissionEndDate}
-                onChange={(e) => setConfForm({ ...confForm, submissionEndDate: e.target.value })}
-                required
-              />
-            </div>
-            <div className="field">
-              <label>Начало чтений</label>
-              <input
-                type="datetime-local"
-                value={confForm.readingStartDate}
-                onChange={(e) => setConfForm({ ...confForm, readingStartDate: e.target.value })}
-                required
-              />
-            </div>
-            <div className="field">
-              <label>Конец чтений</label>
-              <input
-                type="datetime-local"
-                value={confForm.readingEndDate}
-                onChange={(e) => setConfForm({ ...confForm, readingEndDate: e.target.value })}
-                required
-              />
-            </div>
-            <button type="submit" className="btn btn-primary">
-              Создать чтения
-            </button>
-          </form>
-
-          <h3 style={{ marginTop: 24 }}>Принудительный статус (тест)</h3>
-          <form onSubmit={forceConferenceStatus} className="row">
-            <input
-              placeholder="ID чтений"
-              value={forceConf.id}
-              onChange={(e) => setForceConf({ ...forceConf, id: e.target.value })}
-            />
-            <select
-              value={forceConf.status}
-              onChange={(e) => setForceConf({ ...forceConf, status: e.target.value })}
-            >
-              {CONFERENCE_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-            <button type="submit" className="btn">
-              Применить
-            </button>
-          </form>
-
-          <h3 style={{ marginTop: 24 }}>Список чтений</h3>
-          <button type="button" className="btn" onClick={() => loadConferences()}>
-            Обновить
-          </button>
-          <ul>
-            {conferences.map((c) => (
-              <li key={c.id}>
-                <strong>#{c.id}</strong> {c.title} — <span className="badge">{c.status}</span> ·{' '}
-                {c.direction?.name} · приём до {c.submissionEndDate}
               </li>
             ))}
           </ul>

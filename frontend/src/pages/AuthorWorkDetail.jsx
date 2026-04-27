@@ -80,10 +80,10 @@ export default function AuthorWorkDetail() {
       <div className="card">
         <p>
           <Link to="/author">← Кабинет автора</Link>
-          {work.conferenceId && (
+          {work.direction?.id && (
             <>
               {' · '}
-              <Link to={`/author/readings/${work.conferenceId}`}>Страница чтений</Link>
+              <Link to={`/author/sections/${work.direction.id}`}>Страница секции</Link>
             </>
           )}
         </p>
@@ -98,7 +98,7 @@ export default function AuthorWorkDetail() {
         </p>
         {work.direction && (
           <p className="mono">
-            Направление: {work.direction.name}
+            Секция: {work.direction.name}
             {work.reviewer && ` · Рецензент: ${formatUserName(work.reviewer)}`}
           </p>
         )}

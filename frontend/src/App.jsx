@@ -4,10 +4,14 @@ import { useAuth } from './context/AuthContext.jsx';
 import { useAuthModal } from './context/AuthModalContext.jsx';
 import Home from './pages/Home.jsx';
 import ReadingsCatalog from './pages/ReadingsCatalog.jsx';
+import Sections from './pages/Sections.jsx';
+import ProgramCommittee from './pages/ProgramCommittee.jsx';
+import OrganizingCommittee from './pages/OrganizingCommittee.jsx';
+import SoftwareRequirements from './pages/SoftwareRequirements.jsx';
 import PublicWorks from './pages/PublicWorks.jsx';
 import Author from './pages/Author.jsx';
 import AuthorWorkDetail from './pages/AuthorWorkDetail.jsx';
-import AuthorReadingDetail from './pages/AuthorReadingDetail.jsx';
+import AuthorSectionDetail from './pages/AuthorSectionDetail.jsx';
 import Reviewer from './pages/Reviewer.jsx';
 import Admin from './pages/Admin.jsx';
 
@@ -54,6 +58,10 @@ function Layout({ children }) {
           </Link>
           <nav className="site-nav" aria-label="Основная навигация">
             <Link to="/readings">Чтения</Link>
+            <Link to="/sections">Секции</Link>
+            <Link to="/program-committee">Программный комитет</Link>
+            <Link to="/organizing-committee">Оргкомитет</Link>
+            <Link to="/software">ПО для просмотра</Link>
             <Link to="/public">Одобренные работы</Link>
             {!isAuthenticated && (
               <>
@@ -106,6 +114,10 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/readings" element={<ReadingsCatalog />} />
+        <Route path="/sections" element={<Sections />} />
+        <Route path="/program-committee" element={<ProgramCommittee />} />
+        <Route path="/organizing-committee" element={<OrganizingCommittee />} />
+        <Route path="/software" element={<SoftwareRequirements />} />
         <Route path="/login" element={<OpenAuthModalThenHome mode="login" />} />
         <Route path="/register" element={<OpenAuthModalThenHome mode="register" />} />
         <Route path="/public" element={<PublicWorks />} />
@@ -126,10 +138,10 @@ export default function App() {
           }
         />
         <Route
-          path="/author/readings/:conferenceId"
+          path="/author/sections/:directionId"
           element={
             <Protected roles={['AUTHOR']}>
-              <AuthorReadingDetail />
+              <AuthorSectionDetail />
             </Protected>
           }
         />

@@ -6,11 +6,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import ru.zvorykin.readings.domain.entity.Conference;
 import ru.zvorykin.readings.domain.entity.Direction;
 import ru.zvorykin.readings.domain.entity.User;
 import ru.zvorykin.readings.domain.entity.Work;
-import ru.zvorykin.readings.domain.enums.ConferenceStatus;
 import ru.zvorykin.readings.domain.enums.WorkStatus;
 import ru.zvorykin.readings.dto.request.WorkCreateRequest;
 import ru.zvorykin.readings.dto.response.PageResponse;
@@ -18,7 +16,6 @@ import ru.zvorykin.readings.dto.response.WorkResponse;
 import ru.zvorykin.readings.exception.AccessDeniedException;
 import ru.zvorykin.readings.exception.BusinessException;
 import ru.zvorykin.readings.exception.ResourceNotFoundException;
-import ru.zvorykin.readings.repository.ConferenceRepository;
 import ru.zvorykin.readings.repository.DirectionRepository;
 import ru.zvorykin.readings.repository.WorkRepository;
 import ru.zvorykin.readings.security.SecurityUtils;
@@ -32,7 +29,6 @@ public class WorkService {
 
     private final WorkRepository workRepository;
     private final DirectionRepository directionRepository;
-    private final ConferenceRepository conferenceRepository;
     private final FileStorageService fileStorageService;
     private final EmailService emailService;
     private final SecurityUtils securityUtils;
@@ -41,29 +37,24 @@ public class WorkService {
     @Transactional
     public WorkResponse createWork(WorkCreateRequest request) {
         User author = securityUtils.getCurrentUser();
-        Conference conference = conferenceRepository.findById(request.getConferenceId())
+        Direction direction = directionRepository.findById(request.getDirectionId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Чтения не найдены: " + request.getConferenceId()));
+                        "Секция не найдена: " + request.getDirectionId()));
 
-        if (!conference.isSubmissionOpen()) {
+        if (workRepository.existsByAuthor_IdAndDirection_Id(author.getId(), direction.getId())) {
             throw new BusinessException(
-                    "Сейчас нельзя подать работу на чтения «" + conference.getTitle()
-                            + "»: приём не открыт или срок истёк.");
+                    "В этой секции у вас уже есть работа. Разрешена только одна работа на секцию.");
         }
-
-        if (workRepository.existsByAuthor_IdAndConferenceId(author.getId(), conference.getId())) {
-            throw new BusinessException(
-                    "На эти чтения у вас уже есть работа. Разрешена только одна работа на одно чтение.");
-        }
-
-        Direction direction = conference.getDirection();
 
         Work work = Work.builder()
                 .title(request.getTitle())
                 .annotation(request.getAnnotation())
+                .authorsLine(trimToNull(request.getAuthorsLine()))
+                .university(trimToNull(request.getUniversity()))
+                .city(trimToNull(request.getCity()))
                 .author(author)
                 .direction(direction)
-                .conferenceId(conference.getId())
+                .conferenceId(null)
                 .status(WorkStatus.DRAFT)
                 .build();
 
@@ -85,8 +76,6 @@ public class WorkService {
             throw new BusinessException(
                     "Загрузка файла доступна только для работ в статусе 'Черновик' или 'Требует исправлений'");
         }
-
-        checkSubmissionDeadline(work);
 
         if (work.getFilePath() != null) {
             fileStorageService.delete(work.getFilePath());
@@ -113,8 +102,6 @@ public class WorkService {
         if (work.getStatus() != WorkStatus.DRAFT && work.getStatus() != WorkStatus.REVISION_REQUIRED) {
             throw new BusinessException("Работа уже была отправлена на проверку");
         }
-
-        checkSubmissionDeadline(work);
 
         work.setStatus(WorkStatus.SUBMITTED);
         work.setSubmittedAt(LocalDateTime.now());
@@ -211,71 +198,15 @@ public class WorkService {
                 .orElseThrow(() -> new ResourceNotFoundException("Работа не найдена: " + workId));
     }
 
-    private Direction getDirectionOrThrow(Long directionId) {
-        return directionRepository.findById(directionId)
-                .orElseThrow(() -> new ResourceNotFoundException("Направление не найдено: " + directionId));
-    }
-
     private void ensureAuthorOwnsWork(User user, Work work) {
         if (!work.getAuthor().getId().equals(user.getId())) {
             throw new AccessDeniedException("Нет прав на редактирование данной работы");
         }
     }
 
-    /**
-     * Проверка по чтениям, к которым привязана работа. У старых записей без {@code conferenceId}
-     * сохраняется прежняя логика «по направлению».
-     */
-    private void checkSubmissionDeadline(Work work) {
-        Long conferenceId = work.getConferenceId();
-        if (conferenceId == null) {
-            checkSubmissionDeadlineLegacyByDirection(work);
-            return;
-        }
-
-        Conference c = conferenceRepository.findById(conferenceId)
-                .orElseThrow(() -> new ResourceNotFoundException("Чтения не найдены: " + conferenceId));
-
-        if (c.isSubmissionOpen()) {
-            return;
-        }
-
-        LocalDateTime now = LocalDateTime.now();
-        if (c.getStatus() == ConferenceStatus.ACCEPTING_SUBMISSIONS && now.isAfter(c.getSubmissionEndDate())) {
-            throw new BusinessException(
-                    "Срок подачи работ для чтений «" + c.getTitle() + "» истёк "
-                            + c.getSubmissionEndDate().toLocalDate());
-        }
-
-        throw new BusinessException(
-                "Приём работ для чтений «" + c.getTitle() + "» закрыт "
-                        + c.getSubmissionEndDate().toLocalDate()
-                        + ". Подача новых файлов невозможна.");
-    }
-
-    /** Старые работы без {@code conference_id}: прежняя проверка по направлению. */
-    private void checkSubmissionDeadlineLegacyByDirection(Work work) {
-        Long directionId = work.getDirection().getId();
-        conferenceRepository.findAllByDirectionId(directionId).stream()
-                .filter(c -> c.getStatus() == ConferenceStatus.FINAL_REVIEW
-                        || c.getStatus() == ConferenceStatus.SUBMISSIONS_CLOSED
-                        || c.getStatus() == ConferenceStatus.IN_PROGRESS
-                        || c.getStatus() == ConferenceStatus.COMPLETED)
-                .findFirst()
-                .ifPresent(c -> {
-                    throw new BusinessException(
-                            "Приём работ для направления «" + work.getDirection().getName()
-                                    + "» закрыт " + c.getSubmissionEndDate().toLocalDate()
-                                    + ". Подача новых файлов невозможна.");
-                });
-
-        conferenceRepository.findAllByDirectionId(directionId).stream()
-                .filter(c -> c.getStatus() == ConferenceStatus.ACCEPTING_SUBMISSIONS
-                        && LocalDateTime.now().isAfter(c.getSubmissionEndDate()))
-                .findFirst()
-                .ifPresent(c -> {
-                    throw new BusinessException(
-                            "Срок подачи работ истёк " + c.getSubmissionEndDate().toLocalDate());
-                });
+    private static String trimToNull(String s) {
+        if (s == null) return null;
+        String t = s.trim();
+        return t.isEmpty() ? null : t;
     }
 }

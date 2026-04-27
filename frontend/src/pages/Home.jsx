@@ -53,7 +53,7 @@ export default function Home() {
         <p className="home-eyebrow">Научные студенческие чтения</p>
         <h1 className="home-title">Зворыкинские чтения</h1>
         <p className="home-lead">
-          Подача работ, рецензирование и программа чтений по направлениям подготовки — в одном месте.
+          Подача работ, рецензирование и программа чтений по секциям конференции — в одном месте.
         </p>
         {!isAuthenticated ? (
           <div className="home-hero-actions">
@@ -76,6 +76,23 @@ export default function Home() {
         )}
       </section>
 
+      <div className="home-conf-strip" role="navigation" aria-label="Материалы конференции МИ ВлГУ">
+        <span className="home-conf-strip-label">Материалы конференции:</span>
+        <Link to="/sections">Секции</Link>
+        <span className="home-conf-strip-sep" aria-hidden>
+          ·
+        </span>
+        <Link to="/program-committee">Программный комитет</Link>
+        <span className="home-conf-strip-sep" aria-hidden>
+          ·
+        </span>
+        <Link to="/organizing-committee">Организационный комитет</Link>
+        <span className="home-conf-strip-sep" aria-hidden>
+          ·
+        </span>
+        <Link to="/software">Требования к ПО</Link>
+      </div>
+
       <section className="home-features" aria-labelledby="home-features-heading">
         <h2 id="home-features-heading" className="home-section-title">
           Как это устроено
@@ -86,7 +103,7 @@ export default function Home() {
             <h3>Подача работ</h3>
             <p>
               Автор выбирает чтения с открытым приёмом, загружает материалы и отправляет работу рецензенту
-              направления.
+              секции.
             </p>
           </article>
           <article className="home-feature-card">
@@ -119,7 +136,7 @@ export default function Home() {
           {isAuthenticated && user?.role === 'AUTHOR' && (
             <Link to="/author" className="home-quick-card">
               <span className="home-quick-title">Кабинет автора</span>
-              <span className="home-quick-desc">Мои работы и чтения</span>
+              <span className="home-quick-desc">Мои работы и секции</span>
               <IconArrow />
             </Link>
           )}
@@ -133,7 +150,7 @@ export default function Home() {
           {isAuthenticated && user?.role === 'ADMIN' && (
             <Link to="/admin" className="home-quick-card">
               <span className="home-quick-title">Администрирование</span>
-              <span className="home-quick-desc">Направления, чтения, пользователи</span>
+              <span className="home-quick-desc">Секции и пользователи</span>
               <IconArrow />
             </Link>
           )}

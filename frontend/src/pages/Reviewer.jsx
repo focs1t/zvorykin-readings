@@ -158,8 +158,8 @@ export default function Reviewer() {
       </div>
 
       <div className="card">
-        <h3>Работы по вашему направлению</h3>
-        {works.length === 0 && <p>Нет работ (проверьте назначение рецензента на направление).</p>}
+        <h3>Работы по вашей секции</h3>
+        {works.length === 0 && <p>Нет работ (проверьте назначение рецензента на секцию).</p>}
         {works.map((w) => (
           <div key={w.id} style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid #eee' }}>
             <p>

@@ -12,6 +12,13 @@ public class WorkCreateRequest {
 
     private String annotation;
 
-    @NotNull(message = "Чтения обязательны")
-    private Long conferenceId;
+    /** Авторы для публикации (несколько через запятую или с новой строки) */
+    private String authorsLine;
+
+    private String university;
+
+    private String city;
+
+    @NotNull(message = "Секция обязательна")
+    private Long directionId;
 }

@@ -1,40 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiFetch, downloadWorkFile, formatApiError } from '../api.js';
-
-const CONF_STATUS_RU = {
-  DRAFT: 'Черновик',
-  ACCEPTING_SUBMISSIONS: 'Приём работ',
-  FINAL_REVIEW: 'Финальные проверки',
-  SUBMISSIONS_CLOSED: 'Список сформирован',
-  IN_PROGRESS: 'Чтения идут',
-  COMPLETED: 'Завершено',
-};
-
-function shortSubmissionHint(c) {
-  if (c.submissionOpen) return 'Можно подать новую работу.';
-  if (c.status === 'DRAFT') {
-    return 'Черновик: приём ещё не открыт (до даты начала или пока админ не запустит приём).';
-  }
-  if (c.status === 'ACCEPTING_SUBMISSIONS' && !c.submissionOpen) {
-    const now = Date.now();
-    const end = c.submissionEndDate ? new Date(c.submissionEndDate).getTime() : 0;
-    const start = c.submissionStartDate ? new Date(c.submissionStartDate).getTime() : 0;
-    if (now > end) return 'Срок приёма истёк.';
-    if (now < start) return 'Приём по статусу открыт, по датам начало ещё впереди.';
-  }
-  if (['FINAL_REVIEW', 'SUBMISSIONS_CLOSED', 'IN_PROGRESS', 'COMPLETED'].includes(c.status)) {
-    return 'Приём работ закрыт.';
-  }
-  return 'Подача сейчас недоступна.';
-}
+import { displaySectionLabelForWork } from '../data/conferenceSections.js';
 
 export default function Author() {
-  const [allConferences, setAllConferences] = useState([]);
+  const [directions, setDirections] = useState([]);
   const [works, setWorks] = useState([]);
   const [title, setTitle] = useState('');
   const [annotation, setAnnotation] = useState('');
-  const [conferenceId, setConferenceId] = useState('');
+  const [directionId, setDirectionId] = useState('');
   const [err, setErr] = useState('');
   const [ok, setOk] = useState('');
   const [loading, setLoading] = useState(false);
@@ -48,10 +22,8 @@ export default function Author() {
     let c = false;
     (async () => {
       try {
-        const list = await apiFetch('/api/conferences');
-        if (!c) {
-          setAllConferences(list || []);
-        }
+        const list = await apiFetch('/api/directions');
+        if (!c) setDirections(list || []);
         await refresh();
       } catch (ex) {
         if (!c) setErr(formatApiError(ex.body || ex));
@@ -62,49 +34,30 @@ export default function Author() {
     };
   }, []);
 
-  const conferenceById = Object.fromEntries(allConferences.map((x) => [String(x.id), x]));
-
-  const myConferenceIds = useMemo(() => {
+  const usedDirectionIds = useMemo(() => {
     const s = new Set();
     works.forEach((w) => {
-      if (w.conferenceId != null) s.add(Number(w.conferenceId));
+      if (w.direction?.id != null) s.add(String(w.direction.id));
     });
     return s;
   }, [works]);
 
-  const openForCreate = useMemo(
-    () =>
-      allConferences.filter(
-        (x) =>
-          x.status === 'ACCEPTING_SUBMISSIONS' &&
-          x.submissionOpen &&
-          !myConferenceIds.has(Number(x.id))
-      ),
-    [allConferences, myConferenceIds]
-  );
-
-  const anyOpenSubmission = useMemo(
-    () =>
-      allConferences.some((x) => x.status === 'ACCEPTING_SUBMISSIONS' && x.submissionOpen),
-    [allConferences]
+  const availableDirections = useMemo(
+    () => directions.filter((d) => !usedDirectionIds.has(String(d.id))),
+    [directions, usedDirectionIds]
   );
 
   useEffect(() => {
-    if (!openForCreate.length) return;
-    const ids = new Set(openForCreate.map((c) => String(c.id)));
-    if (!conferenceId || !ids.has(conferenceId)) {
-      setConferenceId(String(openForCreate[0].id));
+    if (!availableDirections.length) return;
+    const ids = new Set(availableDirections.map((d) => String(d.id)));
+    if (!directionId || !ids.has(directionId)) {
+      setDirectionId(String(availableDirections[0].id));
     }
-  }, [openForCreate, conferenceId]);
+  }, [availableDirections, directionId]);
 
-  const conferencesSorted = useMemo(() => {
-    return [...allConferences].sort((a, b) => {
-      const ta = a.submissionStartDate || '';
-      const tb = b.submissionStartDate || '';
-      if (ta !== tb) return tb.localeCompare(ta);
-      return (b.id || 0) - (a.id || 0);
-    });
-  }, [allConferences]);
+  const directionsSorted = useMemo(() => {
+    return [...directions].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru'));
+  }, [directions]);
 
   async function createWork(e) {
     e.preventDefault();
@@ -117,7 +70,7 @@ export default function Author() {
         body: JSON.stringify({
           title,
           annotation: annotation || undefined,
-          conferenceId: Number(conferenceId),
+          directionId: Number(directionId),
         }),
       });
       setOk('Работа создана');
@@ -158,11 +111,11 @@ export default function Author() {
     }
   }
 
-  function readingLabel(w) {
-    if (!w.conferenceId) return '— (без привязки к чтениям)';
-    const conf = conferenceById[String(w.conferenceId)];
-    if (conf) return `«${conf.title}» (${conf.direction?.name || 'направление'})`;
-    return `чтения #${w.conferenceId}`;
+  function sectionLink(w) {
+    if (!w.direction?.id) return displaySectionLabelForWork(w);
+    return (
+      <Link to={`/author/sections/${w.direction.id}`}>{displaySectionLabelForWork(w)}</Link>
+    );
   }
 
   return (
@@ -175,38 +128,28 @@ export default function Author() {
       </div>
 
       <div className="card">
-        <h3>Чтения</h3>
+        <h3>Секции</h3>
         <p className="hint">
-          Здесь все запланированные и текущие чтения. Статус «Черновик» значит, что приём ещё не открыт —
-          это ожидаемо, пока не наступит дата начала приёма и планировщик (или администратор) не переведёт
-          чтения в режим приёма. Откройте страницу чтений, чтобы увидеть сроки и свои работы в них.
+          Работы подаются в тематические секции. У каждой секции может быть не более одной вашей работы.
         </p>
-        {conferencesSorted.length === 0 && <p>Чтений в системе пока нет.</p>}
-        {conferencesSorted.length > 0 && (
+        {directionsSorted.length === 0 && <p>Секций в системе пока нет — обратитесь к администратору.</p>}
+        {directionsSorted.length > 0 && (
           <div className="conference-table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Чтения</th>
-                  <th>Направление</th>
-                  <th>Статус</th>
-                  <th>Приём работ</th>
-                  <th>Подача</th>
+                  <th>Секция</th>
+                  <th>Код</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody>
-                {conferencesSorted.map((c) => (
-                  <tr key={c.id}>
-                    <td>{c.title}</td>
-                    <td>{c.direction?.name || '—'}</td>
-                    <td>{CONF_STATUS_RU[c.status] || c.status}</td>
-                    <td className="mono">
-                      {c.submissionStartDate?.slice(0, 10)} — {c.submissionEndDate?.slice(0, 10)}
-                    </td>
-                    <td>{shortSubmissionHint(c)}</td>
+                {directionsSorted.map((d) => (
+                  <tr key={d.id}>
+                    <td>{d.name}</td>
+                    <td className="mono">{d.code}</td>
                     <td>
-                      <Link to={`/author/readings/${c.id}`}>Открыть</Link>
+                      <Link to={`/author/sections/${d.id}`}>Открыть</Link>
                     </td>
                   </tr>
                 ))}
@@ -218,11 +161,9 @@ export default function Author() {
 
       <div className="card">
         <h3>Новая работа</h3>
-        {openForCreate.length > 0 ? (
+        {availableDirections.length > 0 ? (
           <>
-            <p className="hint">
-              На одно чтение — одна ваша работа. Направление и рецензент подставятся из выбранных чтений.
-            </p>
+            <p className="hint">Выберите секцию и создайте черновик. Затем загрузите PDF и отправьте на проверку.</p>
             <form onSubmit={createWork}>
               <div className="field">
                 <label>Название</label>
@@ -233,15 +174,15 @@ export default function Author() {
                 <textarea value={annotation} onChange={(e) => setAnnotation(e.target.value)} />
               </div>
               <div className="field">
-                <label>Чтения</label>
+                <label>Секция</label>
                 <select
-                  value={conferenceId}
-                  onChange={(e) => setConferenceId(e.target.value)}
+                  value={directionId}
+                  onChange={(e) => setDirectionId(e.target.value)}
                   required
                 >
-                  {openForCreate.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.title} — {c.direction?.name} (до {c.submissionEndDate?.slice(0, 10)})
+                  {availableDirections.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.code} — {d.name}
                     </option>
                   ))}
                 </select>
@@ -251,22 +192,13 @@ export default function Author() {
               </button>
             </form>
           </>
-        ) : conferencesSorted.length > 0 ? (
-          anyOpenSubmission ? (
-            <p className="callout-info">
-              Сейчас нельзя создать ещё одну работу: для всех чтений с открытым приёмом у вас уже есть работа
-              (разрешена <strong>одна работа на чтение</strong>), либо откройте другие чтения после открытия приёма.
-            </p>
-          ) : (
-            <p className="callout-info">
-              <strong>Форма подачи пока скрыта</strong>: чтения есть в таблице выше, но приём ещё не открыт
-              (часто статус «Черновик» или до даты начала). После открытия приёма здесь появится форма.
-            </p>
-          )
-        ) : (
-          <p className="hint">
-            В системе пока нет ни одних чтений — новую работу создать нельзя. Обратитесь к администратору.
+        ) : directionsSorted.length > 0 ? (
+          <p className="callout-info">
+            У вас уже есть работа по каждой доступной секции (не более одной на секцию). При необходимости
+            удалите черновик или дождитесь решения рецензента.
           </p>
+        ) : (
+          <p className="hint">Нет секций для подачи.</p>
         )}
       </div>
 
@@ -284,12 +216,7 @@ export default function Author() {
               <span className="badge">{w.status}</span>
             </p>
             <p className="mono">
-              Файл: {w.originalFilename || '—'} ·{' '}
-              {w.conferenceId ? (
-                <Link to={`/author/readings/${w.conferenceId}`}>{readingLabel(w)}</Link>
-              ) : (
-                readingLabel(w)
-              )}
+              Файл: {w.originalFilename || '—'} · Секция: {sectionLink(w)}
             </p>
             {(w.status === 'REVISION_REQUIRED' || w.status === 'REJECTED') && w.reviewerComment && (
               <pre className="comment-block" style={{ marginTop: 8 }}>
@@ -302,21 +229,13 @@ export default function Author() {
               </Link>
               <label className="btn">
                 Загрузить файл
-                <input
-                  type="file"
-                  hidden
-                  onChange={(e) => uploadFile(w.id, e.target.files?.[0])}
-                />
+                <input type="file" hidden onChange={(e) => uploadFile(w.id, e.target.files?.[0])} />
               </label>
               <button type="button" className="btn btn-primary" onClick={() => submitWork(w.id)}>
                 Отправить на проверку
               </button>
               {w.originalFilename && (
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => downloadWorkFile(w.id, w.originalFilename)}
-                >
+                <button type="button" className="btn" onClick={() => downloadWorkFile(w.id, w.originalFilename)}>
                   Скачать
                 </button>
               )}

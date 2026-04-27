@@ -34,7 +34,7 @@ export default function PublicWorks() {
             <tr>
               <th>ID</th>
               <th>Название</th>
-              <th>Направление</th>
+              <th>Секция</th>
               <th>Автор</th>
             </tr>
           </thead>

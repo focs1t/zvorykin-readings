@@ -42,4 +42,6 @@ public interface WorkRepository extends JpaRepository<Work, Long> {
     Page<Work> findAll(Pageable pageable);
 
     boolean existsByAuthor_IdAndConferenceId(Long authorId, Long conferenceId);
+
+    boolean existsByAuthor_IdAndDirection_Id(Long authorId, Long directionId);
 }

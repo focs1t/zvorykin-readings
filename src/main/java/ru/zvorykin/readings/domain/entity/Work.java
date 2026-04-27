@@ -27,6 +27,16 @@ public class Work {
     @Column(columnDefinition = "TEXT")
     private String annotation;
 
+    /** Отображаемые авторы (несколько ФИО — строка из каталога чтений) */
+    @Column(name = "authors_line", length = 2000)
+    private String authorsLine;
+
+    @Column(length = 500)
+    private String university;
+
+    @Column(length = 200)
+    private String city;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "author_id", nullable = false)
     private User author;

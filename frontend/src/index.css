@@ -328,6 +328,18 @@ button {
   border-color: #1d4ed8;
 }
 
+.btn-secondary {
+  background: #f9fafb;
+  color: #1d4ed8;
+  border-color: #93c5fd;
+  font-weight: 500;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #60a5fa;
+}
+
 .btn-danger {
   background: #b91c1c;
   color: #fff;
@@ -640,7 +652,7 @@ th {
   border-left: 3px solid #1d4ed8;
 }
 
-/* ─── Страница чтений и направлений ───────────────────────────── */
+/* ─── Страница чтений и секций ─────────────────────────────────── */
 .readings-page {
   margin-bottom: 24px;
 }
@@ -719,6 +731,20 @@ th {
 
 .readings-content-title {
   margin: 0 0 10px;
+}
+
+.readings-main-detail {
+  min-width: 0;
+}
+
+.readings-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.readings-submit-block {
+  padding-top: 2px;
 }
 
 .readings-list {
@@ -840,11 +866,99 @@ th {
 .readings-list-item {
   position: relative;
   box-sizing: border-box;
-  min-height: 7.5rem;
-  padding: 14px 14px 48px;
+  padding: 14px;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
   background: #fff;
+}
+
+.readings-list-item-expanded {
+  border-color: #bfdbfe;
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.12);
+}
+
+.readings-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.readings-expand-btn {
+  font-size: 0.82rem;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+
+.readings-item-detail {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.readings-detail-panel {
+  padding: 0;
+}
+
+.readings-detail-panel-muted {
+  padding: 12px 0 0;
+}
+
+.readings-detail-heading {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.readings-detail-lead {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: #4b5563;
+}
+
+.readings-detail-hint {
+  margin-bottom: 10px;
+}
+
+.readings-submit-form .readings-submit-row {
+  gap: 12px;
+}
+
+.readings-approved-wrap {
+  overflow-x: auto;
+}
+
+.readings-approved-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.readings-approved-table th,
+.readings-approved-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid #f3f4f6;
+  vertical-align: top;
+}
+
+.readings-approved-table th {
+  font-weight: 600;
+  color: #6b7280;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.readings-approved-table td {
+  color: #374151;
+}
+
+.readings-approved-table tr:last-child td {
+  border-bottom: none;
 }
 
 .readings-item-head {
@@ -988,7 +1102,6 @@ th {
 
 .readings-item-desc {
   margin: 10px 0 0;
-  padding-right: 48px;
   color: #374151;
   font-size: 0.92rem;
   line-height: 1.45;
@@ -997,9 +1110,8 @@ th {
 }
 
 .readings-calendar-wrap {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
+  position: relative;
+  flex-shrink: 0;
   z-index: 15;
 }
 
@@ -1126,6 +1238,154 @@ th {
   .readings-sidebar {
     position: static;
   }
+}
+
+/* ─── Информационные страницы (секции, комитеты, ПО) ───── */
+.info-page {
+  margin-bottom: 28px;
+}
+
+.info-page-hero .info-page-title {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.35rem, 3.2vw, 1.65rem);
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: -0.02em;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.info-page-eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.info-page-intro {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #4b5563;
+  max-width: 52rem;
+}
+
+.info-page-body {
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.info-page-prose .info-page-h2 {
+  margin: 1.35rem 0 0.5rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #111827;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 0.35rem;
+}
+
+.info-page-prose .info-page-h2:first-child {
+  margin-top: 0;
+}
+
+.info-page-prose p {
+  margin: 0.5rem 0 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: #374151;
+}
+
+.info-page-ul {
+  margin: 0.45rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: #374151;
+}
+
+.info-page-ul li {
+  margin-bottom: 0.35rem;
+}
+
+.info-page-ol {
+  margin: 0;
+  padding-left: 1.35rem;
+}
+
+.info-page-ol li {
+  padding: 11px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.info-page-ol li:last-child {
+  border-bottom: none;
+}
+
+.info-page-ol li::marker {
+  color: #2563eb;
+  font-weight: 700;
+}
+
+.info-page-li-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 14px;
+}
+
+.info-page-li-row > a {
+  flex: 1 1 min(100%, 16rem);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.info-page-li-row > a:hover {
+  text-decoration: underline;
+}
+
+.info-page-li-meta {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.info-page-ol-plain li {
+  font-weight: 500;
+  color: #374151;
+}
+
+.home-conf-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 1.5rem;
+  padding: 12px 16px;
+  font-size: 0.88rem;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.home-conf-strip-label {
+  font-weight: 600;
+  color: #374151;
+}
+
+.home-conf-strip a {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.home-conf-strip a:hover {
+  text-decoration: underline;
+}
+
+.home-conf-strip-sep {
+  color: #d1d5db;
+  user-select: none;
 }
 
 /* ─── Главная страница ─────────────────────────────────── */
