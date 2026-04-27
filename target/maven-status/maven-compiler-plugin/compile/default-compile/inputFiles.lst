@@ -6,7 +6,6 @@ D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\response\Co
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\UserMapper.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\config\OpenApiConfig.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\repository\ThesisRepository.java
-D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\ConferenceScheduler.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\exception\AccessDeniedException.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\entity\Work.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\repository\ConferenceFileRepository.java
@@ -17,12 +16,10 @@ D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\config\DataInit
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\entity\Direction.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\enums\WorkStatus.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\request\ReviewDecisionRequest.java
-D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\controller\ConferenceController.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\entity\User.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\ThesisMapper.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\exception\BusinessException.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\EmailService.java
-D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\ConferenceService.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\security\JwtTokenProvider.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\request\WorkCreateRequest.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\ReviewService.java
@@ -56,7 +53,6 @@ D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\request\Dir
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\response\ThesisResponse.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\response\UserResponse.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\request\ThesisRequest.java
-D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\ConferenceMapper.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\WorkService.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\repository\DirectionRepository.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\controller\DirectionController.java

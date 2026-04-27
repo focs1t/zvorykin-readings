@@ -3,7 +3,6 @@ ru\zvorykin\readings\dto\response\AuthResponse$AuthResponseBuilder.class
 ru\zvorykin\readings\controller\DirectionController.class
 ru\zvorykin\readings\repository\ConferenceFileRepository.class
 ru\zvorykin\readings\service\AdminService.class
-ru\zvorykin\readings\controller\ConferenceController.class
 ru\zvorykin\readings\dto\request\DirectionRequest.class
 ru\zvorykin\readings\dto\response\ConferenceResponse$ConferenceResponseBuilder.class
 ru\zvorykin\readings\security\UserDetailsServiceImpl.class
@@ -26,7 +25,6 @@ ru\zvorykin\readings\exception\BusinessException.class
 ru\zvorykin\readings\dto\response\WorkResponse$WorkResponseBuilder.class
 ru\zvorykin\readings\domain\entity\Work.class
 ru\zvorykin\readings\exception\AccessDeniedException.class
-ru\zvorykin\readings\service\ConferenceScheduler.class
 ru\zvorykin\readings\exception\GlobalExceptionHandler$ErrorResponse.class
 ru\zvorykin\readings\dto\request\CreateReviewerRequest.class
 ru\zvorykin\readings\controller\ReviewController.class
@@ -35,7 +33,6 @@ ru\zvorykin\readings\service\DirectionService.class
 ru\zvorykin\readings\config\DataInitializer.class
 ru\zvorykin\readings\repository\DirectionRepository.class
 ru\zvorykin\readings\domain\entity\Conference$ConferenceBuilder.class
-ru\zvorykin\readings\service\ConferenceService.class
 ru\zvorykin\readings\service\ThesisService.class
 ru\zvorykin\readings\dto\response\PageResponse.class
 ru\zvorykin\readings\dto\request\ReviewDecisionRequest.class
@@ -73,7 +70,6 @@ ru\zvorykin\readings\dto\response\ConferenceResponse.class
 ru\zvorykin\readings\dto\response\ConferenceFileResponse$ConferenceFileResponseBuilder.class
 ru\zvorykin\readings\dto\response\UserResponse$UserResponseBuilder.class
 ru\zvorykin\readings\config\OpenApiConfig.class
-ru\zvorykin\readings\service\ConferenceMapper.class
 ru\zvorykin\readings\service\WorkService.class
 ru\zvorykin\readings\dto\request\RegisterRequest.class
 ru\zvorykin\readings\exception\ResourceNotFoundException.class
