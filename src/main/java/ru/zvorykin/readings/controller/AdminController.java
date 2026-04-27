@@ -1,0 +1,131 @@
+package ru.zvorykin.readings.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import ru.zvorykin.readings.dto.request.CreateReviewerRequest;
+import ru.zvorykin.readings.dto.request.DirectionRequest;
+import ru.zvorykin.readings.dto.response.DirectionResponse;
+import ru.zvorykin.readings.dto.response.PageResponse;
+import ru.zvorykin.readings.dto.response.UserResponse;
+import ru.zvorykin.readings.dto.response.WorkResponse;
+import ru.zvorykin.readings.service.AdminService;
+import ru.zvorykin.readings.service.DirectionService;
+import ru.zvorykin.readings.service.WorkService;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/admin")
+@RequiredArgsConstructor
+@Tag(name = "Администратор", description = "Управление системой")
+@SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('ADMIN')")
+public class AdminController {
+
+    private final AdminService adminService;
+    private final WorkService workService;
+    private final DirectionService directionService;
+
+    // ─── Пользователи ────────────────────────────────────────────────────────
+
+    @GetMapping("/users")
+    @Operation(summary = "Получить список всех пользователей")
+    public List<UserResponse> getAllUsers() {
+        return adminService.getAllUsers();
+    }
+
+    @GetMapping("/users/reviewers")
+    @Operation(summary = "Получить список всех рецензентов")
+    public List<UserResponse> getAllReviewers() {
+        return adminService.getAllReviewers();
+    }
+
+    @PostMapping("/users/reviewers")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Создать нового рецензента")
+    public UserResponse createReviewer(@Valid @RequestBody CreateReviewerRequest request) {
+        return adminService.createReviewer(request);
+    }
+
+    @DeleteMapping("/users/{userId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Удалить пользователя")
+    public void deleteUser(@PathVariable Long userId) {
+        adminService.deleteUser(userId);
+    }
+
+    @PatchMapping("/users/{userId}/toggle-enabled")
+    @Operation(summary = "Включить / отключить пользователя")
+    public UserResponse toggleUser(@PathVariable Long userId) {
+        return adminService.toggleUserEnabled(userId);
+    }
+
+    // ─── Работы ──────────────────────────────────────────────────────────────
+
+    @GetMapping("/works")
+    @Operation(summary = "Получить все работы в системе (с пагинацией)")
+    public PageResponse<WorkResponse> getAllWorks(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return workService.getAllWorksForAdmin(
+                PageRequest.of(page, size, Sort.by("createdAt").descending())
+        );
+    }
+
+    @GetMapping("/works/{workId}")
+    @Operation(summary = "Получить работу по ID")
+    public WorkResponse getWork(@PathVariable Long workId) {
+        return workService.getWorkById(workId);
+    }
+
+    @DeleteMapping("/works/{workId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Удалить работу из системы")
+    public void deleteWork(@PathVariable Long workId) {
+        workService.deleteWork(workId);
+    }
+
+    // ─── Направления ─────────────────────────────────────────────────────────
+
+    @GetMapping("/directions")
+    @Operation(summary = "Получить все направления")
+    public List<DirectionResponse> getAllDirections() {
+        return directionService.findAll();
+    }
+
+    @PostMapping("/directions")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Создать новое направление")
+    public DirectionResponse createDirection(@Valid @RequestBody DirectionRequest request) {
+        return directionService.create(request);
+    }
+
+    @PutMapping("/directions/{directionId}")
+    @Operation(summary = "Обновить направление")
+    public DirectionResponse updateDirection(@PathVariable Long directionId,
+                                             @Valid @RequestBody DirectionRequest request) {
+        return directionService.update(directionId, request);
+    }
+
+    @PatchMapping("/directions/{directionId}/reviewer/{reviewerId}")
+    @Operation(summary = "Назначить рецензента на направление")
+    public DirectionResponse assignReviewer(@PathVariable Long directionId,
+                                             @PathVariable Long reviewerId) {
+        return directionService.assignReviewer(directionId, reviewerId);
+    }
+
+    @DeleteMapping("/directions/{directionId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Удалить направление")
+    public void deleteDirection(@PathVariable Long directionId) {
+        directionService.delete(directionId);
+    }
+}

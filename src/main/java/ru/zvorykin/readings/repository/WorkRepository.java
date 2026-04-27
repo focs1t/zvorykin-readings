@@ -1,0 +1,45 @@
+package ru.zvorykin.readings.repository;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+import ru.zvorykin.readings.domain.entity.User;
+import ru.zvorykin.readings.domain.entity.Work;
+import ru.zvorykin.readings.domain.enums.WorkStatus;
+
+import java.util.List;
+
+@Repository
+public interface WorkRepository extends JpaRepository<Work, Long> {
+
+    List<Work> findAllByAuthor(User author);
+
+    List<Work> findAllByAuthorAndStatus(User author, WorkStatus status);
+
+    List<Work> findAllByReviewer(User reviewer);
+
+    List<Work> findAllByReviewerAndStatus(User reviewer, WorkStatus status);
+
+    Page<Work> findAllByStatus(WorkStatus status, Pageable pageable);
+
+    @Query("SELECT w FROM Work w WHERE w.direction.id = :directionId")
+    List<Work> findAllByDirectionId(@Param("directionId") Long directionId);
+
+    @Query("SELECT w FROM Work w WHERE w.direction.reviewer.id = :reviewerId AND w.status IN :statuses")
+    List<Work> findByReviewerDirectionAndStatuses(
+            @Param("reviewerId") Long reviewerId,
+            @Param("statuses") List<WorkStatus> statuses
+    );
+
+    @Query("SELECT w FROM Work w WHERE w.status = 'APPROVED'")
+    List<Work> findAllApproved();
+
+    List<Work> findAllByConferenceId(Long conferenceId);
+
+    Page<Work> findAll(Pageable pageable);
+
+    boolean existsByAuthor_IdAndConferenceId(Long authorId, Long conferenceId);
+}

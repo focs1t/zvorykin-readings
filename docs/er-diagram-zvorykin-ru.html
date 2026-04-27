@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ER-диаграмма — Зворыкинские чтения</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #111827;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 28px 48px;
+      background: #ffffff;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0 0 8px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 12px;
+    }
+    .meta {
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-bottom: 20px;
+    }
+    .diagram-box {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+    .mermaid {
+      display: flex;
+      justify-content: center;
+      background: #ffffff;
+    }
+    .legend {
+      margin-top: 24px;
+      padding: 16px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.875rem;
+    }
+    .legend h2 {
+      font-size: 1rem;
+      margin: 0 0 10px;
+    }
+    .legend ul { margin: 0; padding-left: 1.2rem; }
+    .legend li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ER-диаграмма базы данных</h1>
+    <p class="meta">
+      Проект «Зворыкинские чтения». Таблицы и связи соответствуют миграциям Flyway (V1–V5).
+      Статус чтений в БД после V5 включает значение <code>FINAL_REVIEW</code> (этап финальных проверок).
+    </p>
+
+    <div class="diagram-box">
+      <pre class="mermaid">
+erDiagram
+  users ||--o{ directions : "рецензент направления"
+  directions ||--o{ works : "работа в направлении"
+  directions ||--o{ conferences : "чтения по направлению"
+  users ||--o{ works : "автор (author_id)"
+  conferences ||--o{ works : "итоговый список"
+  works ||--o{ theses : "тезисы из работы"
+  users ||--o{ theses : "кто создал тезис"
+  conferences ||--o{ conference_files : "файлы чтений"
+  users ||--o{ conference_files : "кто загрузил файл"
+
+  users {
+    BIGINT id PK
+    VARCHAR first_name
+    VARCHAR last_name
+    VARCHAR middle_name
+    VARCHAR email UK
+    VARCHAR password
+    VARCHAR role
+    VARCHAR organization
+    TIMESTAMP created_at
+    BOOLEAN enabled
+  }
+
+  directions {
+    BIGINT id PK
+    VARCHAR code UK
+    VARCHAR name
+    TEXT description
+    BIGINT reviewer_id FK
+  }
+
+  works {
+    BIGINT id PK
+    VARCHAR title
+    TEXT annotation
+    BIGINT author_id FK
+    BIGINT direction_id FK
+    BIGINT reviewer_id FK
+    BIGINT conference_id FK
+    VARCHAR status
+    VARCHAR file_path
+    VARCHAR original_filename
+    TEXT reviewer_comment
+    INT version
+    TIMESTAMP created_at
+    TIMESTAMP submitted_at
+    TIMESTAMP reviewed_at
+  }
+
+  theses {
+    BIGINT id PK
+    BIGINT work_id FK
+    TEXT content
+    INT order_index
+    BIGINT created_by_id FK
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  conferences {
+    BIGINT id PK
+    VARCHAR title
+    TEXT description
+    BIGINT direction_id FK
+    TIMESTAMP submission_start_date
+    TIMESTAMP submission_end_date
+    TIMESTAMP reading_start_date
+    TIMESTAMP reading_end_date
+    VARCHAR status
+    TIMESTAMP created_at
+  }
+
+  conference_files {
+    BIGINT id PK
+    BIGINT conference_id FK
+    VARCHAR original_filename
+    VARCHAR file_path
+    VARCHAR description
+    BIGINT uploaded_by_id FK
+    TIMESTAMP uploaded_at
+  }
+      </pre>
+    </div>
+
+    <div class="legend">
+      <h2>Пояснения к связям</h2>
+      <ul>
+        <li><strong>users → directions</strong> — у направления может быть назначен один рецензент (опционально).</li>
+        <li><strong>users → works</strong> — на диаграмме показана связь по полю <code>author_id</code>. Поле <code>reviewer_id</code> также ссылается на <code>users</code> (тот же тип связи «многие работы — один пользователь»).</li>
+        <li><strong>works.conference_id</strong> — заполняется при формировании итогового списка одобренных работ для конкретных чтений.</li>
+        <li><strong>theses</strong> — цитаты/тезисы, которые рецензент или администратор выписывают из работы.</li>
+        <li><strong>conference_files</strong> — материалы, прикреплённые к теме чтений (не путать с файлом самой работы автора).</li>
+      </ul>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "base",
+      themeVariables: {
+        background: "#ffffff",
+        mainBkg: "#ffffff",
+        secondBkg: "#f9fafb",
+        tertiaryColor: "#ffffff",
+        lineColor: "#374151",
+        primaryTextColor: "#111827",
+        secondaryTextColor: "#111827",
+        tertiaryTextColor: "#374151",
+        noteBkgColor: "#ffffff",
+        noteTextColor: "#111827",
+        attributeBackgroundColorOdd: "#ffffff",
+        attributeBackgroundColorEven: "#f3f4f6"
+      },
+      er: {
+        fontSize: 13
+      }
+    });
+  </script>
+</body>
+</html>
