@@ -153,8 +153,9 @@ public class ReviewService {
         if (work.getReviewer() == null ||
                 !work.getReviewer().getId().equals(reviewer.getId())) {
 
-            boolean isDirectionReviewer = work.getDirection().getReviewer() != null
-                    && work.getDirection().getReviewer().getId().equals(reviewer.getId());
+            boolean isDirectionReviewer = work.getDirection().getReviewers() != null
+                    && work.getDirection().getReviewers().stream()
+                    .anyMatch(u -> u != null && u.getId() != null && u.getId().equals(reviewer.getId()));
 
             if (!isDirectionReviewer) {
                 throw new AccessDeniedException("Эта работа не относится к вашему направлению");

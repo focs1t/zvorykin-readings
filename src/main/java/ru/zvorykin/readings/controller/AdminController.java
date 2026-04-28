@@ -11,14 +11,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import ru.zvorykin.readings.dto.request.CreateReviewerRequest;
+import ru.zvorykin.readings.dto.request.CommitteeSaveRequest;
 import ru.zvorykin.readings.dto.request.DirectionRequest;
 import ru.zvorykin.readings.dto.request.ReadingsScheduleRequest;
+import ru.zvorykin.readings.dto.response.CommitteeEntryResponse;
 import ru.zvorykin.readings.dto.response.DirectionResponse;
 import ru.zvorykin.readings.dto.response.PageResponse;
 import ru.zvorykin.readings.dto.response.ReadingsScheduleResponse;
 import ru.zvorykin.readings.dto.response.UserResponse;
 import ru.zvorykin.readings.dto.response.WorkResponse;
+import ru.zvorykin.readings.domain.enums.CommitteeType;
 import ru.zvorykin.readings.service.AdminService;
+import ru.zvorykin.readings.service.CommitteeService;
 import ru.zvorykin.readings.service.DirectionService;
 import ru.zvorykin.readings.service.ReadingsScheduleService;
 import ru.zvorykin.readings.service.WorkService;
@@ -37,6 +41,7 @@ public class AdminController {
     private final WorkService workService;
     private final DirectionService directionService;
     private final ReadingsScheduleService readingsScheduleService;
+    private final CommitteeService committeeService;
 
     // ─── Пользователи ────────────────────────────────────────────────────────
 
@@ -64,6 +69,18 @@ public class AdminController {
     @Operation(summary = "Удалить пользователя")
     public void deleteUser(@PathVariable Long userId) {
         adminService.deleteUser(userId);
+    }
+
+    @PatchMapping("/users/reviewers/{reviewerId}/archive")
+    @Operation(summary = "Архивировать (мягко удалить) рецензента: отключить и снять с секций")
+    public UserResponse archiveReviewer(@PathVariable Long reviewerId) {
+        return adminService.archiveReviewer(reviewerId);
+    }
+
+    @PatchMapping("/users/{userId}/archive")
+    @Operation(summary = "Архивировать (мягко удалить) пользователя: отключить, не удаляя запись")
+    public UserResponse archiveUser(@PathVariable Long userId) {
+        return adminService.archiveUser(userId);
     }
 
     @PatchMapping("/users/{userId}/toggle-enabled")
@@ -126,6 +143,13 @@ public class AdminController {
         return directionService.assignReviewer(directionId, reviewerId);
     }
 
+    @DeleteMapping("/directions/{directionId}/reviewers/{reviewerId}")
+    @Operation(summary = "Убрать рецензента из направления")
+    public DirectionResponse removeReviewer(@PathVariable Long directionId,
+                                            @PathVariable Long reviewerId) {
+        return directionService.removeReviewer(directionId, reviewerId);
+    }
+
     @DeleteMapping("/directions/{directionId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Удалить направление")
@@ -145,5 +169,25 @@ public class AdminController {
     @Operation(summary = "Обновить календарь приёма работ и чтений")
     public ReadingsScheduleResponse updateReadingsSchedule(@Valid @RequestBody ReadingsScheduleRequest request) {
         return readingsScheduleService.updateSchedule(request);
+    }
+
+    // ─── Комитеты ────────────────────────────────────────────────────────────
+
+    @GetMapping("/committees/years")
+    @Operation(summary = "Доступные годы состава комитетов")
+    public List<Integer> committeeYears() {
+        return committeeService.getYears();
+    }
+
+    @GetMapping("/committees")
+    @Operation(summary = "Получить состав комитета по году (для админа)")
+    public List<CommitteeEntryResponse> getCommittee(@RequestParam CommitteeType type, @RequestParam Integer year) {
+        return committeeService.getCommittee(type, year);
+    }
+
+    @PutMapping("/committees")
+    @Operation(summary = "Сохранить состав комитета по году (полная замена списка)")
+    public List<CommitteeEntryResponse> saveCommittee(@Valid @RequestBody CommitteeSaveRequest request) {
+        return committeeService.saveCommittee(request);
     }
 }

@@ -449,6 +449,121 @@ th {
   overflow-x: auto;
 }
 
+/* Админка: редактор комитетов */
+.admin-committee-input {
+  width: 100%;
+  max-width: none;
+  padding: 9px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.admin-committee-input:focus {
+  outline: none;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+}
+
+.admin-committee-input:disabled {
+  opacity: 0.65;
+  background: #f8fafc;
+}
+
+.admin-committee-input-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Админка: маленькие иконки-кнопки */
+.admin-icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #374151;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.admin-icon-btn:hover:not(:disabled) {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.admin-icon-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.admin-icon-btn:focus {
+  outline: none;
+}
+
+.admin-icon-btn:focus-visible {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+}
+
+.admin-icon-btn--primary {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+}
+
+.admin-icon-btn--primary:hover:not(:disabled) {
+  background: #1e40af;
+  border-color: #1e40af;
+  color: #fff;
+}
+
+.admin-icon-btn--danger {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #fff;
+}
+
+.admin-icon-btn--danger:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
+}
+
+.admin-icon-btn--success {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #fff;
+}
+
+.admin-icon-btn--success:hover:not(:disabled) {
+  background: #15803d;
+  border-color: #15803d;
+  color: #fff;
+}
+
+.admin-icon-btn svg {
+  display: block;
+}
+
+/* Админка: пользователи */
+.admin-user-item--archived {
+  border-color: #fecaca;
+  background: #fff1f2;
+}
+
 .pdf-viewer-outer {
   margin-top: 12px;
 }
@@ -1207,6 +1322,129 @@ th {
   background: #fff;
 }
 
+/* Админка: пользователи (архив) — перекрываем базовые стили списка */
+.readings-work-item.admin-user-item--archived {
+  border-color: #fecaca;
+  background: #fff1f2;
+}
+
+/* Админка: работы без рецензента при статусе проверки */
+.admin-work-item--needs-reviewer {
+  border-color: #fecaca;
+  background: #fff1f2;
+}
+
+.admin-works-table td {
+  vertical-align: top;
+}
+
+.admin-work-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-work-title-link:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.admin-work-row--needs-reviewer td {
+  background: #fff1f2;
+}
+
+.admin-work-row--needs-reviewer td:first-child {
+  border-left: 2px solid #fecaca;
+}
+
+/* Админка: сортируемые заголовки таблицы */
+.admin-th-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #374151;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-th-btn:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.admin-th-btn.active {
+  color: #1d4ed8;
+}
+
+/* Админка: иконка роли с подсказкой справа-налево */
+.admin-role-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+}
+
+.admin-role-icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #374151;
+}
+
+.admin-role-icon-pop {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 8px);
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  color: #111827;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(8px, -50%);
+  transform-origin: right center;
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.admin-role-icon:hover .admin-role-icon-pop {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.admin-role-icon--admin .admin-role-icon-btn {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.admin-role-icon--reviewer .admin-role-icon-btn {
+  border-color: #ddd6fe;
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.admin-role-icon--author .admin-role-icon-btn {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
 .readings-work-main {
   min-width: 0;
 }
@@ -1348,6 +1586,114 @@ th {
 .author-work-status:hover .author-work-status-icon {
   filter: brightness(0.99);
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+/* Статус работы: текстовый бейдж (страница работы автора) */
+.work-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  font-weight: 600;
+  font-size: 0.86rem;
+  line-height: 1.2;
+  color: #374151;
+  vertical-align: middle;
+}
+
+.work-status-pill--approved {
+  border-color: #86efac;
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+.work-status-pill--rejected {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.work-status-pill--revision {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #d97706;
+}
+
+.work-status-pill--review {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.work-status-pill--submitted {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+}
+
+/* Нейтральный серый бейдж (авторы/рецензент) */
+.work-status-pill--neutral {
+  border-color: #e5e7eb;
+  background: #f9fafb;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+/* Пользователи: роль и статус */
+.work-status-pill--role-admin {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.work-status-pill--role-reviewer {
+  border-color: #ddd6fe;
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.work-status-pill--role-author {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.work-status-pill--status-enabled {
+  border-color: #e5e7eb;
+  background: #f9fafb;
+  color: #374151;
+}
+
+.work-status-pill--status-disabled {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Страница работы автора: кнопка-навигация назад */
+.author-back-row {
+  margin: 0 0 10px;
+}
+
+.author-back-link {
+  display: inline-block;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 0;
+  color: #1d4ed8;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.author-back-link:hover {
+  color: #1e40af;
+  text-decoration: underline;
 }
 
 .readings-approved-table {

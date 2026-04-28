@@ -13,6 +13,7 @@ D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\Directi
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\controller\ReviewController.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\entity\ConferenceFile.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\config\DataInitializer.java
+D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\response\CommitteeEntryResponse.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\entity\Direction.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\enums\WorkStatus.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\config\ReadingsScheduleProperties.java
@@ -24,6 +25,9 @@ D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\config\DemoWork
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\exception\BusinessException.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\EmailService.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\enums\ReadingsCatalogPhase.java
+D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\CommitteeService.java
+D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\request\CommitteeEntryRequest.java
+D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\entity\CommitteeEntry.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\security\JwtTokenProvider.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\request\WorkCreateRequest.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\ReviewService.java
@@ -45,9 +49,11 @@ D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\controller\Admi
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\response\ConferenceFileResponse.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\entity\ReadingsSchedule.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\security\SecurityUtils.java
+D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\enums\CommitteeType.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\exception\ResourceNotFoundException.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\entity\Conference.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\security\JwtAuthenticationFilter.java
+D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\controller\CommitteeController.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\enums\ConferenceStatus.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\enums\Role.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\repository\ReadingsScheduleRepository.java
@@ -60,6 +66,7 @@ D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\controller\Auth
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\request\DirectionRequest.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\response\ThesisResponse.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\response\UserResponse.java
+D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\request\CommitteeSaveRequest.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\request\ThesisRequest.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\WorkService.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\repository\DirectionRepository.java
@@ -69,4 +76,5 @@ D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\domain\entity\T
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\repository\WorkRepository.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\controller\ReadingsScheduleController.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\dto\response\WorkResponse.java
+D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\repository\CommitteeEntryRepository.java
 D:\projects\zvorykin-readings\src\main\java\ru\zvorykin\readings\service\FileStorageService.java

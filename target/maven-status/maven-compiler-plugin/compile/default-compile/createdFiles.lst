@@ -1,3 +1,4 @@
+ru\zvorykin\readings\repository\CommitteeEntryRepository.class
 ru\zvorykin\readings\controller\DirectionController.class
 ru\zvorykin\readings\security\UserDetailsServiceImpl.class
 ru\zvorykin\readings\service\WorkService$1.class
@@ -18,9 +19,11 @@ ru\zvorykin\readings\controller\ReviewController.class
 ru\zvorykin\readings\dto\response\UserResponse.class
 ru\zvorykin\readings\service\DirectionService.class
 ru\zvorykin\readings\dto\response\ReadingsScheduleResponse.class
+ru\zvorykin\readings\dto\response\CommitteeEntryResponse$CommitteeEntryResponseBuilder.class
 ru\zvorykin\readings\repository\DirectionRepository.class
 ru\zvorykin\readings\dto\request\ReviewDecisionRequest.class
 ru\zvorykin\readings\domain\entity\User$UserBuilder.class
+ru\zvorykin\readings\domain\entity\CommitteeEntry.class
 ru\zvorykin\readings\domain\enums\Role.class
 ru\zvorykin\readings\dto\response\AuthResponse.class
 ru\zvorykin\readings\dto\response\WorkResponse.class
@@ -40,6 +43,7 @@ ru\zvorykin\readings\security\JwtTokenProvider.class
 ru\zvorykin\readings\repository\WorkRepository.class
 ru\zvorykin\readings\config\FileStorageConfig.class
 ru\zvorykin\readings\dto\response\ConferenceResponse.class
+ru\zvorykin\readings\dto\request\CommitteeEntryRequest.class
 ru\zvorykin\readings\dto\response\ConferenceFileResponse$ConferenceFileResponseBuilder.class
 ru\zvorykin\readings\dto\response\UserResponse$UserResponseBuilder.class
 ru\zvorykin\readings\dto\response\PublicWorkResponse.class
@@ -47,6 +51,7 @@ ru\zvorykin\readings\config\OpenApiConfig.class
 ru\zvorykin\readings\dto\request\RegisterRequest.class
 ru\zvorykin\readings\exception\ResourceNotFoundException.class
 ru\zvorykin\readings\service\ReadingsScheduleService.class
+ru\zvorykin\readings\dto\request\CommitteeEntryRequest$CommitteeEntryRequestBuilder.class
 ru\zvorykin\readings\dto\request\ThesisRequest.class
 ru\zvorykin\readings\dto\response\AuthResponse$AuthResponseBuilder.class
 ru\zvorykin\readings\repository\ConferenceFileRepository.class
@@ -56,12 +61,14 @@ ru\zvorykin\readings\dto\response\ConferenceResponse$ConferenceResponseBuilder.c
 ru\zvorykin\readings\domain\entity\ConferenceFile.class
 ru\zvorykin\readings\domain\entity\Direction.class
 ru\zvorykin\readings\repository\UserRepository.class
+ru\zvorykin\readings\dto\response\CommitteeEntryResponse.class
 ru\zvorykin\readings\service\UserMapper.class
 ru\zvorykin\readings\dto\response\PageResponse$PageResponseBuilder.class
 ru\zvorykin\readings\repository\ThesisRepository.class
 ru\zvorykin\readings\controller\ReadingsScheduleController.class
 ru\zvorykin\readings\exception\BusinessException.class
 ru\zvorykin\readings\dto\response\WorkResponse$WorkResponseBuilder.class
+ru\zvorykin\readings\dto\request\CommitteeSaveRequest$CommitteeSaveRequestBuilder.class
 ru\zvorykin\readings\dto\request\CreateReviewerRequest.class
 ru\zvorykin\readings\dto\response\PublicWorkResponse$PublicWorkResponseBuilder.class
 ru\zvorykin\readings\config\DataInitializer.class
@@ -79,10 +86,15 @@ ru\zvorykin\readings\domain\entity\User.class
 ru\zvorykin\readings\domain\entity\Thesis$ThesisBuilder.class
 ru\zvorykin\readings\repository\ConferenceRepository.class
 ru\zvorykin\readings\security\JwtAuthenticationFilter.class
+ru\zvorykin\readings\domain\entity\CommitteeEntry$CommitteeEntryBuilder.class
 ru\zvorykin\readings\service\FileStorageService.class
 ru\zvorykin\readings\security\SecurityUtils.class
+ru\zvorykin\readings\domain\enums\CommitteeType.class
 ru\zvorykin\readings\domain\entity\Conference.class
+ru\zvorykin\readings\dto\request\CommitteeSaveRequest.class
 ru\zvorykin\readings\ZvorykinReadingsApplication.class
+ru\zvorykin\readings\controller\CommitteeController.class
+ru\zvorykin\readings\service\CommitteeService.class
 ru\zvorykin\readings\dto\response\ReadingsScheduleResponse$ReadingsScheduleResponseBuilder.class
 ru\zvorykin\readings\service\WorkService.class
 ru\zvorykin\readings\dto\response\ThesisResponse$ThesisResponseBuilder.class

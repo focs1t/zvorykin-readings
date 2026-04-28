@@ -15,5 +15,5 @@ public interface DirectionRepository extends JpaRepository<Direction, Long> {
 
     boolean existsByCode(String code);
 
-    List<Direction> findAllByReviewer(User reviewer);
+    List<Direction> findAllByReviewersContaining(User reviewer);
 }

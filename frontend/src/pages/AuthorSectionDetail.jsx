@@ -3,6 +3,57 @@ import { Link, useParams } from 'react-router-dom';
 import { apiFetch, formatApiError } from '../api.js';
 import { WORK_STATUS_RU } from '../data/workStatusLabels.js';
 
+function ArrowRight() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M9 6l6 6-6 6"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function WorkStatusIcon({ status }) {
+  const title = WORK_STATUS_RU[status] || status;
+  const statusClass =
+    status === 'APPROVED'
+      ? 'approved'
+      : status === 'REJECTED'
+        ? 'rejected'
+        : status === 'REVISION_REQUIRED'
+          ? 'revision'
+          : status === 'UNDER_REVIEW'
+            ? 'review'
+            : status === 'SUBMITTED'
+              ? 'submitted'
+              : 'default';
+
+  return (
+    <div className={`author-work-status author-work-status--${statusClass}`} aria-label={title}>
+      <div className="author-work-status-icon" role="img" aria-hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 22a10 10 0 110-20 10 10 0 010 20z"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path d="M12 16v-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <path d="M12 8h.01" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      </div>
+      <div className="author-work-status-pop" aria-hidden>
+        {title}
+      </div>
+    </div>
+  );
+}
+
 export default function AuthorSectionDetail() {
   const { directionId } = useParams();
   const [direction, setDirection] = useState(null);
@@ -34,8 +85,7 @@ export default function AuthorSectionDetail() {
     () =>
       direction ? (
         <p className="hint" style={{ marginBottom: 0 }}>
-          Секция «{direction.name}» ({direction.code}). Ваши работы в этой секции перечислены ниже; новую работу
-          можно создать из кабинета автора, если для секции ещё нет вашей работы.
+          Секция «{direction.name}». Ваши работы в этой секции перечислены ниже.
         </p>
       ) : null,
     [direction]
@@ -84,19 +134,33 @@ export default function AuthorSectionDetail() {
       <div className="card">
         <h3 style={{ marginTop: 0 }}>Мои работы в этой секции</h3>
         {works.length === 0 && <p>У вас пока нет работ в этой секции.</p>}
-        {works.map((w) => (
-          <div key={w.id} style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #eee' }}>
-            <p style={{ margin: '0 0 8px' }}>
-              <strong>{w.title}</strong> <span className="badge">{WORK_STATUS_RU[w.status] || w.status}</span>
-            </p>
-            {(w.status === 'REVISION_REQUIRED' || w.status === 'REJECTED') && w.reviewerComment && (
-              <pre className="comment-block" style={{ margin: '8px 0' }}>
-                {w.reviewerComment}
-              </pre>
-            )}
-            <Link to={`/author/works/${w.id}`}>Подробнее о работе →</Link>
-          </div>
-        ))}
+        {works.length > 0 && (
+          <ol className="readings-work-list" role="list" style={{ marginTop: 12 }}>
+            {works.map((w, idx) => (
+              <li key={w.id} className="readings-work-item">
+                <div className="readings-work-main">
+                  <div className="readings-work-title">
+                    <span className="readings-work-num">{idx + 1}.</span> {w.title}
+                  </div>
+                  <div className="readings-work-meta">
+                    <span>{w.originalFilename || 'файл не загружен'}</span>
+                  </div>
+                  {(w.status === 'REVISION_REQUIRED' || w.status === 'REJECTED') && w.reviewerComment && (
+                    <pre className="comment-block" style={{ marginTop: 8 }}>
+                      {w.reviewerComment}
+                    </pre>
+                  )}
+                </div>
+                <div className="author-work-right">
+                  <WorkStatusIcon status={w.status} />
+                  <Link className="readings-work-arrow" to={`/author/works/${w.id}`} aria-label="Открыть работу">
+                    <ArrowRight />
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
     </div>
   );

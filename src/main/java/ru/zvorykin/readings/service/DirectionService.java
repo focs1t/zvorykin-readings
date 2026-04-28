@@ -14,6 +14,7 @@ import ru.zvorykin.readings.repository.DirectionRepository;
 import ru.zvorykin.readings.repository.UserRepository;
 
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -49,7 +50,7 @@ public class DirectionService {
 
         if (request.getReviewerId() != null) {
             User reviewer = getReviewer(request.getReviewerId());
-            direction.setReviewer(reviewer);
+            direction.getReviewers().add(reviewer);
         }
 
         return toResponse(directionRepository.save(direction));
@@ -63,9 +64,7 @@ public class DirectionService {
 
         if (request.getReviewerId() != null) {
             User reviewer = getReviewer(request.getReviewerId());
-            direction.setReviewer(reviewer);
-        } else {
-            direction.setReviewer(null);
+            direction.getReviewers().add(reviewer);
         }
 
         return toResponse(directionRepository.save(direction));
@@ -83,7 +82,15 @@ public class DirectionService {
     public DirectionResponse assignReviewer(Long directionId, Long reviewerId) {
         Direction direction = getOrThrow(directionId);
         User reviewer = getReviewer(reviewerId);
-        direction.setReviewer(reviewer);
+        direction.getReviewers().add(reviewer);
+        return toResponse(directionRepository.save(direction));
+    }
+
+    @Transactional
+    public DirectionResponse removeReviewer(Long directionId, Long reviewerId) {
+        Direction direction = getOrThrow(directionId);
+        Set<User> reviewers = direction.getReviewers();
+        reviewers.removeIf(u -> u != null && u.getId() != null && u.getId().equals(reviewerId));
         return toResponse(directionRepository.save(direction));
     }
 
@@ -107,7 +114,9 @@ public class DirectionService {
                 .code(direction.getCode())
                 .name(direction.getName())
                 .description(direction.getDescription())
-                .reviewer(userMapper.toResponse(direction.getReviewer()))
+                .reviewers(direction.getReviewers() == null ? List.of() : direction.getReviewers().stream()
+                        .map(userMapper::toResponse)
+                        .toList())
                 .build();
     }
 }

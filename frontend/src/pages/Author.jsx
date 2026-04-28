@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiFetch, downloadWorkFile, formatApiError } from '../api.js';
+import { apiFetch, formatApiError } from '../api.js';
 import { displaySectionLabelForWork } from '../data/conferenceSections.js';
 import { WORK_STATUS_RU } from '../data/workStatusLabels.js';
 
@@ -162,33 +162,6 @@ export default function Author() {
     };
   }, []);
 
-  async function uploadFile(workId, file) {
-    if (!file) return;
-    setErr('');
-    setOk('');
-    const fd = new FormData();
-    fd.append('file', file);
-    try {
-      await apiFetch(`/api/works/${workId}/file`, { method: 'POST', body: fd });
-      setOk('Файл загружен');
-      await refresh();
-    } catch (ex) {
-      setErr(formatApiError(ex.body || ex));
-    }
-  }
-
-  async function submitWork(workId) {
-    setErr('');
-    setOk('');
-    try {
-      await apiFetch(`/api/works/${workId}/submit`, { method: 'POST' });
-      setOk('Отправлено на проверку');
-      await refresh();
-    } catch (ex) {
-      setErr(formatApiError(ex.body || ex));
-    }
-  }
-
   const worksSorted = useMemo(() => {
     return [...works].sort((a, b) => {
       const at = new Date(a.reviewedAt || a.submittedAt || a.createdAt || 0).getTime();
@@ -199,9 +172,13 @@ export default function Author() {
 
   return (
     <div>
+      <div className="author-back-row">
+        <Link className="author-back-link" to="/">
+          ← Главная
+        </Link>
+      </div>
       <div className="card">
         <h2>Кабинет автора</h2>
-        <Link to="/">← Главная</Link>
         {err && <div className="err">{err}</div>}
         {ok && <div className="ok">{ok}</div>}
       </div>
@@ -231,28 +208,6 @@ export default function Author() {
                       {w.reviewerComment}
                     </pre>
                   )}
-                  <div className="row" style={{ marginTop: 10 }}>
-                    {w.status === 'REVISION_REQUIRED' && (
-                      <label className="btn" style={{ margin: 0 }}>
-                        Загрузить файл
-                        <input type="file" hidden onChange={(e) => uploadFile(w.id, e.target.files?.[0])} />
-                      </label>
-                    )}
-                    {w.status === 'REVISION_REQUIRED' && (
-                      <button type="button" className="btn btn-primary" onClick={() => submitWork(w.id)}>
-                        Отправить
-                      </button>
-                    )}
-                    {w.originalFilename && (
-                      <button
-                        type="button"
-                        className="btn"
-                        onClick={() => downloadWorkFile(w.id, w.originalFilename)}
-                      >
-                        Скачать
-                      </button>
-                    )}
-                  </div>
                 </div>
                 <div className="author-work-right">
                   <WorkStatusIcon status={w.status} />

@@ -104,8 +104,9 @@ public class ThesisService {
             }
             return;
         }
-        boolean isDirectionReviewer = work.getDirection().getReviewer() != null
-                && work.getDirection().getReviewer().getId().equals(user.getId());
+        boolean isDirectionReviewer = work.getDirection().getReviewers() != null
+                && work.getDirection().getReviewers().stream()
+                .anyMatch(u -> u != null && u.getId() != null && u.getId().equals(user.getId()));
         if (!isDirectionReviewer) {
             throw new AccessDeniedException("Нет доступа к тезисам этой работы");
         }

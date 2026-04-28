@@ -1,68 +1,119 @@
+import { useEffect, useMemo, useState } from 'react';
 import InfoPage from '../components/InfoPage.jsx';
+import { Link } from 'react-router-dom';
+import { apiFetch, formatApiError } from '../api.js';
 
 export default function ProgramCommittee() {
+  const currentYear = new Date().getFullYear();
+  const [years, setYears] = useState([]);
+  const [activeYear, setActiveYear] = useState(currentYear);
+  const [entries, setEntries] = useState([]);
+  const [err, setErr] = useState('');
+
+  useEffect(() => {
+    let c = false;
+    (async () => {
+      try {
+        const ys = await apiFetch('/api/committees/years');
+        const list = Array.isArray(ys) ? ys : [];
+        if (!c) {
+          setYears(list);
+          if (list.length && !list.includes(currentYear)) setActiveYear(list[0]);
+          if (list.length && list.includes(currentYear)) setActiveYear(currentYear);
+        }
+      } catch (ex) {
+        if (!c) setErr(formatApiError(ex.body || ex));
+      }
+    })();
+    return () => {
+      c = true;
+    };
+  }, [currentYear]);
+
+  useEffect(() => {
+    let c = false;
+    (async () => {
+      try {
+        setErr('');
+        const data = await apiFetch(`/api/committees?type=PROGRAM&year=${activeYear}`);
+        if (!c) setEntries(Array.isArray(data) ? data : []);
+      } catch (ex) {
+        if (!c) setErr(formatApiError(ex.body || ex));
+      }
+    })();
+    return () => {
+      c = true;
+    };
+  }, [activeYear]);
+
+  const groups = useMemo(() => {
+    const map = new Map();
+    for (const e of entries) {
+      const key = e.groupTitle || '—';
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(e);
+    }
+    return Array.from(map.entries()).map(([title, list]) => ({
+      title,
+      entries: [...list].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0)),
+    }));
+  }, [entries]);
+
   return (
-    <InfoPage
-      eyebrow="XVII конференция"
-      title="Программный комитет"
-      intro="Состав по материалам Муромского института ВлГУ."
-    >
-      <div className="info-page-prose">
-        <h2 className="info-page-h2">Председатель</h2>
-        <p>
-          <strong>Жизняков А.Л.</strong> — д.т.н., профессор, директор МИ ВлГУ.
-        </p>
-
-        <h2 className="info-page-h2">Заместители председателя</h2>
-        <p>
-          <strong>Булкин В.В.</strong> — д.т.н., член бюро Научного совета РАН по распространению радиоволн,
-          профессор МИ ВлГУ, Муром.
-        </p>
-
-        <h2 className="info-page-h2">Учёный секретарь</h2>
-        <p>
-          <strong>Платонова А.С.</strong> — к.т.н., начальник НИС МИ ВлГУ, Муром.
-        </p>
-
-        <h2 className="info-page-h2">Члены программного комитета</h2>
-        <ul className="info-page-ul">
-          <li>
-            <strong>Иванов В.А.</strong> — д.ф.-м.н., член бюро Научного совета РАН по распространению радиоволн,
-            ПГТУ, Йошкар-Ола.
-          </li>
-          <li>
-            <strong>Мироненко И.Г.</strong> — д.т.н., профессор, член совета УМО по образованию в области
-            радиотехники, электроники, биомедицинской техники и автоматизации, зав. кафедрой СПбГЭТУ «ЛЭТИ»,
-            Санкт-Петербург.
-          </li>
-          <li>
-            <strong>Рычков Е.Е.</strong> — глава округа Муром.
-          </li>
-          <li>
-            <strong>Кучерик А.О.</strong> — д.ф.-м.н., проректор по научной работе и цифровому развитию ВлГУ,
-            Владимир.
-          </li>
-          <li>
-            <strong>Тарлыков В.А.</strong> — д.т.н., профессор, учёный секретарь совета УМО по образованию в
-            области приборостроения и оптотехники.
-          </li>
-          <li>
-            <strong>Федин А.В.</strong> — д.т.н., профессор, советник ректора КГТА им. В.А. Дегтярева, Ковров.
-          </li>
-          <li>
-            <strong>Черепенин В.А.</strong> — член-корреспондент РАН, профессор, заместитель директора ИРЭ РАН,
-            Москва.
-          </li>
-          <li>
-            <strong>Шукшунов В.Е.</strong> — д.т.н., профессор, президент международной Академии наук высшей
-            школы, Москва.
-          </li>
-          <li>
-            <strong>Щукин Г.Г.</strong> — д.ф.-м.н., профессор, вице-президент Петровской Академии наук и
-            искусств, профессор ВКА, Санкт-Петербург.
-          </li>
-        </ul>
+    <div>
+      <div className="author-back-row">
+        <Link className="author-back-link" to="/">
+          ← Главная
+        </Link>
       </div>
-    </InfoPage>
+      <InfoPage
+        eyebrow={`${activeYear} год`}
+        title="Программный комитет"
+        intro="Состав программного комитета по выбранному году."
+      >
+        <div className="info-page-prose">
+          <div className="field" style={{ marginTop: 0 }}>
+            <label>Год</label>
+            <select value={String(activeYear)} onChange={(e) => setActiveYear(Number(e.target.value))}>
+              {(years.length ? years : [currentYear]).map((y) => (
+                <option key={y} value={String(y)}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {err && <div className="err">{err}</div>}
+
+          {!err && entries.length === 0 && (
+            <p className="hint">Состав программного комитета за {activeYear} год не задан.</p>
+          )}
+
+          {groups.map((g) => {
+            const many = g.entries.length > 1;
+            return (
+              <div key={g.title} style={{ marginTop: 16 }}>
+                <h2 className="info-page-h2">{g.title}</h2>
+                {many ? (
+                  <ul className="info-page-ul">
+                    {g.entries.map((e) => (
+                      <li key={e.id ?? `${e.orderIndex}-${e.personName}`}>
+                        <strong>{e.personName}</strong>
+                        {e.personInfo?.trim() ? ` — ${e.personInfo.trim()}` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>
+                    <strong>{g.entries[0]?.personName}</strong>
+                    {g.entries[0]?.personInfo?.trim() ? ` — ${g.entries[0].personInfo.trim()}` : ''}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </InfoPage>
+    </div>
   );
 }

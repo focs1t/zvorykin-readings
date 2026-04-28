@@ -3,6 +3,8 @@ package ru.zvorykin.readings.dto.response;
 import lombok.Builder;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @Builder
 public class DirectionResponse {
@@ -11,5 +13,5 @@ public class DirectionResponse {
     private String code;
     private String name;
     private String description;
-    private UserResponse reviewer;
+    private List<UserResponse> reviewers;
 }

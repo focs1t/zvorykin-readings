@@ -43,35 +43,7 @@ public class WorkService {
 
     @Transactional
     public WorkResponse createWork(WorkCreateRequest request) {
-        readingsScheduleService.requireSubmissionAllowed();
-
-        User author = securityUtils.getCurrentUser();
-        Direction direction = directionRepository.findById(request.getDirectionId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Секция не найдена: " + request.getDirectionId()));
-
-        if (workRepository.existsByAuthor_IdAndDirection_Id(author.getId(), direction.getId())) {
-            throw new BusinessException(
-                    "В этой секции у вас уже есть работа. Разрешена только одна работа на секцию.");
-        }
-
-        Work work = Work.builder()
-                .title(request.getTitle())
-                .annotation(request.getAnnotation())
-                .authorsLine(trimToNull(request.getAuthorsLine()))
-                .university(trimToNull(request.getUniversity()))
-                .city(trimToNull(request.getCity()))
-                .author(author)
-                .direction(direction)
-                .conferenceId(null)
-                .status(WorkStatus.DRAFT)
-                .build();
-
-        if (direction.getReviewer() != null) {
-            work.setReviewer(direction.getReviewer());
-        }
-
-        return workMapper.toResponse(workRepository.save(work));
+        throw new BusinessException("Черновики не поддерживаются. Используйте отправку работы на проверку.");
     }
 
     @Transactional
@@ -101,10 +73,6 @@ public class WorkService {
                 .submittedAt(LocalDateTime.now())
                 .build();
 
-        if (direction.getReviewer() != null) {
-            work.setReviewer(direction.getReviewer());
-        }
-
         Work saved = workRepository.save(work);
         String storedFilename = fileStorageService.store(file, saved.getId());
         saved.setFilePath(storedFilename);
@@ -127,9 +95,9 @@ public class WorkService {
             readingsScheduleService.requireSubmissionAllowed();
         }
 
-        if (work.getStatus() != WorkStatus.DRAFT && work.getStatus() != WorkStatus.REVISION_REQUIRED) {
+        if (work.getStatus() != WorkStatus.REVISION_REQUIRED) {
             throw new BusinessException(
-                    "Загрузка файла доступна только для работ в статусе 'Черновик' или 'Требует исправлений'");
+                    "Загрузка файла доступна только для работ в статусе 'Требует исправлений'");
         }
 
         if (work.getFilePath() != null) {

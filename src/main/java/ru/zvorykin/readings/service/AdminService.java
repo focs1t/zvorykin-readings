@@ -36,15 +36,56 @@ public class AdminService {
 
     @Transactional(readOnly = true)
     public List<UserResponse> getAllReviewers() {
-        return userRepository.findAllByRole(Role.REVIEWER).stream()
+        return userRepository.findAllByRoleAndEnabled(Role.REVIEWER, true).stream()
                 .map(userMapper::toResponse)
                 .toList();
+    }
+
+    @Transactional
+    public UserResponse archiveReviewer(Long reviewerId) {
+        User user = userRepository.findById(reviewerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден: " + reviewerId));
+        if (user.getRole() != Role.REVIEWER) {
+            throw new BusinessException("Можно архивировать только рецензента");
+        }
+
+        // Снимаем с секций, чтобы можно было назначить другого рецензента
+        directionRepository.findAllByReviewersContaining(user).forEach(d -> d.getReviewers().remove(user));
+
+        // Не удаляем запись — чтобы не ломать ссылки в работах
+        user.setEnabled(false);
+        return userMapper.toResponse(userRepository.save(user));
+    }
+
+    @Transactional
+    public UserResponse archiveUser(Long userId) {
+        User currentUser = securityUtils.getCurrentUser();
+        if (currentUser.getId().equals(userId)) {
+            throw new BusinessException("Администратор не может архивировать свой собственный аккаунт");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден: " + userId));
+
+        if (user.getRole() == Role.ADMIN) {
+            throw new BusinessException("Нельзя архивировать администратора");
+        }
+
+        if (user.getRole() == Role.REVIEWER) {
+            directionRepository.findAllByReviewersContaining(user).forEach(d -> d.getReviewers().remove(user));
+        }
+
+        user.setEnabled(false);
+        return userMapper.toResponse(userRepository.save(user));
     }
 
     @Transactional
     public UserResponse createReviewer(CreateReviewerRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new BusinessException("Пользователь с email " + request.getEmail() + " уже существует");
+        }
+        if (request.getDirectionId() == null) {
+            throw new BusinessException("Секция обязательна для рецензента");
         }
 
         User reviewer = User.builder()
@@ -59,13 +100,11 @@ public class AdminService {
 
         reviewer = userRepository.save(reviewer);
 
-        if (request.getDirectionId() != null) {
-            Direction direction = directionRepository.findById(request.getDirectionId())
-                    .orElseThrow(() -> new ResourceNotFoundException(
-                            "Направление не найдено: " + request.getDirectionId()));
-            direction.setReviewer(reviewer);
-            directionRepository.save(direction);
-        }
+        Direction direction = directionRepository.findById(request.getDirectionId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Направление не найдено: " + request.getDirectionId()));
+        direction.getReviewers().add(reviewer);
+        directionRepository.save(direction);
 
         return userMapper.toResponse(reviewer);
     }
@@ -80,7 +119,7 @@ public class AdminService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден: " + userId));
 
-        directionRepository.findAllByReviewer(user).forEach(d -> d.setReviewer(null));
+        directionRepository.findAllByReviewersContaining(user).forEach(d -> d.getReviewers().remove(user));
 
         userRepository.delete(user);
     }

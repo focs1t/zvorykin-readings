@@ -3,6 +3,9 @@ package ru.zvorykin.readings.domain.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "directions")
 @Getter
@@ -25,7 +28,12 @@ public class Direction {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reviewer_id")
-    private User reviewer;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "direction_reviewers",
+            joinColumns = @JoinColumn(name = "direction_id"),
+            inverseJoinColumns = @JoinColumn(name = "reviewer_id")
+    )
+    @Builder.Default
+    private Set<User> reviewers = new LinkedHashSet<>();
 }

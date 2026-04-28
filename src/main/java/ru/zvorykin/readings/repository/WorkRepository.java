@@ -28,7 +28,13 @@ public interface WorkRepository extends JpaRepository<Work, Long> {
     @Query("SELECT w FROM Work w WHERE w.direction.id = :directionId")
     List<Work> findAllByDirectionId(@Param("directionId") Long directionId);
 
-    @Query("SELECT w FROM Work w WHERE w.direction.reviewer.id = :reviewerId AND w.status IN :statuses")
+    @Query("""
+            SELECT distinct w FROM Work w
+            join w.direction d
+            join d.reviewers r
+            WHERE r.id = :reviewerId
+              AND w.status IN :statuses
+            """)
     List<Work> findByReviewerDirectionAndStatuses(
             @Param("reviewerId") Long reviewerId,
             @Param("statuses") List<WorkStatus> statuses

@@ -10,9 +10,9 @@ import OrganizingCommittee from './pages/OrganizingCommittee.jsx';
 import SoftwareRequirements from './pages/SoftwareRequirements.jsx';
 import PublicWorks from './pages/PublicWorks.jsx';
 import WorkPublicDetail from './pages/WorkPublicDetail.jsx';
+import AdminWorkDetail from './pages/AdminWorkDetail.jsx';
 import Author from './pages/Author.jsx';
 import AuthorWorkDetail from './pages/AuthorWorkDetail.jsx';
-import AuthorSectionDetail from './pages/AuthorSectionDetail.jsx';
 import Reviewer from './pages/Reviewer.jsx';
 import Admin from './pages/Admin.jsx';
 
@@ -124,6 +124,14 @@ export default function App() {
         <Route path="/public" element={<PublicWorks />} />
         <Route path="/works/:workId" element={<WorkPublicDetail />} />
         <Route
+          path="/admin/works/:workId"
+          element={
+            <Protected roles={['ADMIN']}>
+              <AdminWorkDetail />
+            </Protected>
+          }
+        />
+        <Route
           path="/author"
           element={
             <Protected roles={['AUTHOR']}>
@@ -136,14 +144,6 @@ export default function App() {
           element={
             <Protected roles={['AUTHOR']}>
               <AuthorWorkDetail />
-            </Protected>
-          }
-        />
-        <Route
-          path="/author/sections/:directionId"
-          element={
-            <Protected roles={['AUTHOR']}>
-              <AuthorSectionDetail />
             </Protected>
           }
         />

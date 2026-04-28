@@ -19,6 +19,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findAllByRole(Role role);
 
+    List<User> findAllByRoleAndEnabled(Role role, boolean enabled);
+
     List<User> findAllByEnabled(boolean enabled);
 
     @Query("""

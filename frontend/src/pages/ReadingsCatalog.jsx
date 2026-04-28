@@ -283,6 +283,11 @@ export default function ReadingsCatalog() {
 
   return (
     <section className="readings-page">
+      <div className="author-back-row">
+        <Link className="author-back-link" to="/">
+          ← Главная
+        </Link>
+      </div>
       <div className="card">
         <h2>Секции и работы</h2>
         <p className="hint">
