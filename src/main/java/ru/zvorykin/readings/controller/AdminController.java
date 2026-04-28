@@ -12,12 +12,15 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import ru.zvorykin.readings.dto.request.CreateReviewerRequest;
 import ru.zvorykin.readings.dto.request.DirectionRequest;
+import ru.zvorykin.readings.dto.request.ReadingsScheduleRequest;
 import ru.zvorykin.readings.dto.response.DirectionResponse;
 import ru.zvorykin.readings.dto.response.PageResponse;
+import ru.zvorykin.readings.dto.response.ReadingsScheduleResponse;
 import ru.zvorykin.readings.dto.response.UserResponse;
 import ru.zvorykin.readings.dto.response.WorkResponse;
 import ru.zvorykin.readings.service.AdminService;
 import ru.zvorykin.readings.service.DirectionService;
+import ru.zvorykin.readings.service.ReadingsScheduleService;
 import ru.zvorykin.readings.service.WorkService;
 
 import java.util.List;
@@ -33,6 +36,7 @@ public class AdminController {
     private final AdminService adminService;
     private final WorkService workService;
     private final DirectionService directionService;
+    private final ReadingsScheduleService readingsScheduleService;
 
     // ─── Пользователи ────────────────────────────────────────────────────────
 
@@ -127,5 +131,19 @@ public class AdminController {
     @Operation(summary = "Удалить направление")
     public void deleteDirection(@PathVariable Long directionId) {
         directionService.delete(directionId);
+    }
+
+    // ─── Расписание чтений ───────────────────────────────────────────────────
+
+    @GetMapping("/readings/schedule")
+    @Operation(summary = "Получить календарь приёма работ и чтений")
+    public ReadingsScheduleResponse getReadingsSchedule() {
+        return readingsScheduleService.getSchedule();
+    }
+
+    @PutMapping("/readings/schedule")
+    @Operation(summary = "Обновить календарь приёма работ и чтений")
+    public ReadingsScheduleResponse updateReadingsSchedule(@Valid @RequestBody ReadingsScheduleRequest request) {
+        return readingsScheduleService.updateSchedule(request);
     }
 }

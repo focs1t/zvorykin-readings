@@ -111,6 +111,37 @@ export async function fetchWorkFileBlob(workId) {
   return res.blob();
 }
 
+export async function fetchPublicWorkFileBlob(workId) {
+  const url = `${BASE}/api/works/public/${workId}/download`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `HTTP ${res.status}`);
+  }
+  return res.blob();
+}
+
+export async function downloadPublicWorkFile(workId, suggestedName) {
+  const url = `${BASE}/api/works/public/${workId}/download`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `HTTP ${res.status}`);
+  }
+  const blob = await res.blob();
+  const cd = res.headers.get('Content-Disposition');
+  let name = suggestedName || 'work-file';
+  if (cd) {
+    const m = cd.match(/filename="?([^";]+)"?/i);
+    if (m) name = m[1];
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 export async function downloadWorkFile(workId, suggestedName) {
   const token = getStoredToken();
   const headers = new Headers();

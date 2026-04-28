@@ -15,6 +15,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import ru.zvorykin.readings.dto.request.WorkCreateRequest;
+import ru.zvorykin.readings.dto.response.PublicWorkResponse;
+import ru.zvorykin.readings.dto.response.UserResponse;
 import ru.zvorykin.readings.dto.response.WorkResponse;
 import ru.zvorykin.readings.exception.BusinessException;
 import ru.zvorykin.readings.service.FileStorageService;
@@ -40,6 +42,29 @@ public class WorkController {
     @Operation(summary = "Создать новую работу (черновик)")
     public WorkResponse createWork(@Valid @RequestBody WorkCreateRequest request) {
         return workService.createWork(request);
+    }
+
+    @PostMapping(value = "/submit-new", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('AUTHOR')")
+    @Operation(summary = "Создать и сразу отправить новую работу на проверку")
+    public WorkResponse submitNewWork(
+            @RequestParam Long directionId,
+            @RequestParam String title,
+            @RequestParam(required = false) String annotation,
+            @RequestParam(required = false) String authorsLine,
+            @RequestParam(required = false) String university,
+            @RequestParam(required = false) String city,
+            @RequestParam("file") MultipartFile file
+    ) {
+        WorkCreateRequest req = new WorkCreateRequest();
+        req.setDirectionId(directionId);
+        req.setTitle(title);
+        req.setAnnotation(annotation);
+        req.setAuthorsLine(authorsLine);
+        req.setUniversity(university);
+        req.setCity(city);
+        return workService.createAndSubmitWork(req, file);
     }
 
     @PostMapping("/{workId}/file")
@@ -70,6 +95,13 @@ public class WorkController {
         return workService.getApprovedWorks();
     }
 
+    @GetMapping("/coauthors/search")
+    @PreAuthorize("hasRole('AUTHOR')")
+    @Operation(summary = "Поиск соавторов (авторов) по ФИО или email")
+    public List<UserResponse> searchCoauthors(@RequestParam("q") String query) {
+        return workService.searchCoauthors(query);
+    }
+
     @GetMapping("/{workId}")
     @Operation(summary = "Получить работу по ID")
     public WorkResponse getWork(@PathVariable Long workId) {
@@ -94,6 +126,35 @@ public class WorkController {
                 throw new BusinessException("Файл недоступен");
             }
 
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .header(HttpHeaders.CONTENT_DISPOSITION,
+                            "attachment; filename=\"" + work.getOriginalFilename() + "\"")
+                    .body(resource);
+        } catch (MalformedURLException e) {
+            throw new BusinessException("Ошибка при формировании ссылки на файл");
+        }
+    }
+
+    @GetMapping("/public/{workId}")
+    @Operation(summary = "Публичная карточка одобренной работы")
+    public PublicWorkResponse getPublicWork(@PathVariable Long workId) {
+        return workService.getApprovedWorkPublic(workId);
+    }
+
+    @GetMapping("/public/{workId}/download")
+    @Operation(summary = "Публично скачать файл одобренной работы")
+    public ResponseEntity<Resource> downloadPublicFile(@PathVariable Long workId) {
+        var work = workService.getApprovedWorkEntityOrThrow(workId);
+        if (work.getOriginalFilename() == null || work.getFilePath() == null) {
+            throw new BusinessException("Файл не загружен");
+        }
+        Path filePath = fileStorageService.load(work.getFilePath());
+        try {
+            Resource resource = new UrlResource(filePath.toUri());
+            if (!resource.exists() || !resource.isReadable()) {
+                throw new BusinessException("Файл недоступен");
+            }
             return ResponseEntity.ok()
                     .contentType(MediaType.APPLICATION_OCTET_STREAM)
                     .header(HttpHeaders.CONTENT_DISPOSITION,

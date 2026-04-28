@@ -37,6 +37,15 @@ public interface WorkRepository extends JpaRepository<Work, Long> {
     @Query("SELECT w FROM Work w WHERE w.status = 'APPROVED'")
     List<Work> findAllApproved();
 
+    @Query("""
+            SELECT w FROM Work w
+            WHERE w.status = 'APPROVED'
+              AND w.reviewerComment = 'Демо: одобрено'
+              AND (w.filePath IS NULL OR w.originalFilename IS NULL)
+            ORDER BY w.id ASC
+            """)
+    List<Work> findDemoApprovedWorksMissingFiles();
+
     List<Work> findAllByConferenceId(Long conferenceId);
 
     Page<Work> findAll(Pageable pageable);

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { apiFetch, downloadWorkFile, formatApiError } from '../api.js';
 import WorkPdfViewer from '../components/WorkPdfViewer.jsx';
+import { WORK_STATUS_RU } from '../data/workStatusLabels.js';
 
 function isPdfFilename(name) {
   return Boolean(name && /\.pdf$/i.test(String(name)));
@@ -23,15 +24,6 @@ function formatUserName(u) {
   const n = [u.lastName, u.firstName, u.middleName].filter(Boolean).join(' ').trim();
   return n || u.email || '';
 }
-
-const WORK_STATUS_RU = {
-  DRAFT: 'Черновик',
-  SUBMITTED: 'Отправлено на проверку',
-  UNDER_REVIEW: 'На проверке',
-  REVISION_REQUIRED: 'Требуются исправления',
-  APPROVED: 'Одобрено',
-  REJECTED: 'Отклонено',
-};
 
 export default function AuthorWorkDetail() {
   const { workId } = useParams();

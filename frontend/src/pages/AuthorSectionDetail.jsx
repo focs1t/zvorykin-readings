@@ -1,15 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiFetch, formatApiError } from '../api.js';
-
-const WORK_STATUS_RU = {
-  DRAFT: 'Черновик',
-  SUBMITTED: 'На проверке (отправлено)',
-  UNDER_REVIEW: 'На проверке',
-  REVISION_REQUIRED: 'Нужны исправления',
-  APPROVED: 'Одобрено',
-  REJECTED: 'Отклонено',
-};
+import { WORK_STATUS_RU } from '../data/workStatusLabels.js';
 
 export default function AuthorSectionDetail() {
   const { directionId } = useParams();

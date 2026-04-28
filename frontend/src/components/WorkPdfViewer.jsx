@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react';
 import { Document, Page, pdfjs } from 'react-pdf';
-import { fetchWorkFileBlob } from '../api.js';
+import { fetchPublicWorkFileBlob, fetchWorkFileBlob } from '../api.js';
 
 import 'react-pdf/dist/esm/Page/TextLayer.css';
 import 'react-pdf/dist/esm/Page/AnnotationLayer.css';
@@ -61,7 +61,7 @@ function mergeRangeToRelativeRect(range, pageEl) {
  * ref.focusAnchor({ page, rect }) — прокрутка и подсветка фрагмента.
  */
 const WorkPdfViewer = forwardRef(function WorkPdfViewer(
-  { workId, allowThesisFromSelection = false, onAddThesis, onLoadError },
+  { workId, allowThesisFromSelection = false, onAddThesis, onLoadError, publicMode = false },
   ref
 ) {
   const shellRef = useRef(null);
@@ -104,7 +104,7 @@ const WorkPdfViewer = forwardRef(function WorkPdfViewer(
     let cancelled = false;
     (async () => {
       try {
-        const blob = await fetchWorkFileBlob(workId);
+        const blob = publicMode ? await fetchPublicWorkFileBlob(workId) : await fetchWorkFileBlob(workId);
         if (cancelled) return;
         url = URL.createObjectURL(blob);
         setFileUrl(url);
@@ -242,7 +242,7 @@ const WorkPdfViewer = forwardRef(function WorkPdfViewer(
             затем при необходимости укажите замечание.
           </>
         ) : (
-          <>Просмотр в браузере. Добавление тезисов доступно только рецензенту.</>
+          <>{publicMode ? 'Просмотр PDF.' : 'Просмотр в браузере. Добавление тезисов доступно только рецензенту.'}</>
         )}
       </p>
       <div

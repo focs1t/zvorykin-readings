@@ -9,6 +9,7 @@ import ProgramCommittee from './pages/ProgramCommittee.jsx';
 import OrganizingCommittee from './pages/OrganizingCommittee.jsx';
 import SoftwareRequirements from './pages/SoftwareRequirements.jsx';
 import PublicWorks from './pages/PublicWorks.jsx';
+import WorkPublicDetail from './pages/WorkPublicDetail.jsx';
 import Author from './pages/Author.jsx';
 import AuthorWorkDetail from './pages/AuthorWorkDetail.jsx';
 import AuthorSectionDetail from './pages/AuthorSectionDetail.jsx';
@@ -121,6 +122,7 @@ export default function App() {
         <Route path="/login" element={<OpenAuthModalThenHome mode="login" />} />
         <Route path="/register" element={<OpenAuthModalThenHome mode="register" />} />
         <Route path="/public" element={<PublicWorks />} />
+        <Route path="/works/:workId" element={<WorkPublicDetail />} />
         <Route
           path="/author"
           element={

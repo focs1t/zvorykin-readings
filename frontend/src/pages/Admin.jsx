@@ -12,6 +12,13 @@ export default function Admin() {
   const [worksPage, setWorksPage] = useState(null);
   const [worksPageNum, setWorksPageNum] = useState(0);
   const [directions, setDirections] = useState([]);
+  const [schedule, setSchedule] = useState(null);
+  const [scheduleForm, setScheduleForm] = useState({
+    submissionOpen: '',
+    submissionClose: '',
+    readingStart: '',
+    readingEnd: '',
+  });
 
   const [dirForm, setDirForm] = useState({ code: '', name: '', description: '', reviewerId: '' });
   const [revForm, setRevForm] = useState({
@@ -46,6 +53,25 @@ export default function Admin() {
     const w = await apiFetch(`/api/admin/works?page=${page}&size=15`);
     setWorksPage(w);
     setWorksPageNum(page);
+  }
+
+  function toInputDateTime(value) {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  async function loadSchedule() {
+    const s = await apiFetch('/api/admin/readings/schedule');
+    setSchedule(s);
+    setScheduleForm({
+      submissionOpen: toInputDateTime(s.submissionOpen),
+      submissionClose: toInputDateTime(s.submissionClose),
+      readingStart: toInputDateTime(s.readingStart),
+      readingEnd: toInputDateTime(s.readingEnd),
+    });
   }
 
   useEffect(() => {
@@ -101,6 +127,21 @@ export default function Admin() {
       try {
         await loadDirections();
         await loadReviewers();
+      } catch (ex) {
+        if (!c) setErr(formatApiError(ex.body || ex));
+      }
+    })();
+    return () => {
+      c = true;
+    };
+  }, [tab]);
+
+  useEffect(() => {
+    if (tab !== 'schedule') return;
+    let c = false;
+    (async () => {
+      try {
+        await loadSchedule();
       } catch (ex) {
         if (!c) setErr(formatApiError(ex.body || ex));
       }
@@ -224,6 +265,28 @@ export default function Admin() {
     }
   }
 
+  async function saveSchedule(e) {
+    e.preventDefault();
+    setErr('');
+    setOk('');
+    try {
+      const body = {
+        submissionOpen: scheduleForm.submissionOpen,
+        submissionClose: scheduleForm.submissionClose,
+        readingStart: scheduleForm.readingStart,
+        readingEnd: scheduleForm.readingEnd,
+      };
+      const updated = await apiFetch('/api/admin/readings/schedule', {
+        method: 'PUT',
+        body: JSON.stringify(body),
+      });
+      setSchedule(updated);
+      setOk('Даты чтений сохранены');
+    } catch (ex) {
+      setErr(formatApiError(ex.body || ex));
+    }
+  }
+
   return (
     <div>
       <div className="card">
@@ -234,12 +297,13 @@ export default function Admin() {
       </div>
 
       <div className="tabs">
-        {['users', 'reviewers', 'works', 'directions'].map((t) => (
+        {['users', 'reviewers', 'works', 'directions', 'schedule'].map((t) => (
           <button key={t} type="button" className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
             {t === 'users' && 'Пользователи'}
             {t === 'reviewers' && 'Рецензенты'}
             {t === 'works' && 'Работы'}
             {t === 'directions' && 'Секции'}
+            {t === 'schedule' && 'Даты чтений'}
           </button>
         ))}
       </div>
@@ -504,6 +568,64 @@ export default function Admin() {
               </li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {tab === 'schedule' && (
+        <div className="card">
+          <h3>Календарь приёма и чтений</h3>
+          <p className="hint">
+            Эти даты используются на странице «Чтения» и определяют, открыт ли приём новых работ.
+          </p>
+          <form onSubmit={saveSchedule}>
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              <div className="field" style={{ flex: '1 1 260px' }}>
+                <label>Открытие приёма</label>
+                <input
+                  type="datetime-local"
+                  value={scheduleForm.submissionOpen}
+                  onChange={(e) => setScheduleForm({ ...scheduleForm, submissionOpen: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="field" style={{ flex: '1 1 260px' }}>
+                <label>Закрытие приёма</label>
+                <input
+                  type="datetime-local"
+                  value={scheduleForm.submissionClose}
+                  onChange={(e) => setScheduleForm({ ...scheduleForm, submissionClose: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="field" style={{ flex: '1 1 260px' }}>
+                <label>Начало чтений</label>
+                <input
+                  type="datetime-local"
+                  value={scheduleForm.readingStart}
+                  onChange={(e) => setScheduleForm({ ...scheduleForm, readingStart: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="field" style={{ flex: '1 1 260px' }}>
+                <label>Окончание чтений</label>
+                <input
+                  type="datetime-local"
+                  value={scheduleForm.readingEnd}
+                  onChange={(e) => setScheduleForm({ ...scheduleForm, readingEnd: e.target.value })}
+                  required
+                />
+              </div>
+            </div>
+            <button type="submit" className="btn btn-primary">
+              Сохранить даты
+            </button>
+          </form>
+
+          {schedule && (
+            <p className="mono" style={{ marginTop: 12 }}>
+              Фаза сейчас: {schedule.phase} · Приём открыт: {schedule.submissionAllowed ? 'да' : 'нет'}
+            </p>
+          )}
         </div>
       )}
     </div>

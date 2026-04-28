@@ -48,6 +48,8 @@ public class SecurityConfig {
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/directions/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/works/approved").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/works/public/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/readings/schedule").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/review/**").hasAnyRole("REVIEWER", "ADMIN")
                 .requestMatchers("/api/theses/**").hasAnyRole("REVIEWER", "ADMIN")

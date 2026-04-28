@@ -12,11 +12,14 @@ import ru.zvorykin.readings.domain.entity.Work;
 import ru.zvorykin.readings.domain.enums.WorkStatus;
 import ru.zvorykin.readings.dto.request.WorkCreateRequest;
 import ru.zvorykin.readings.dto.response.PageResponse;
+import ru.zvorykin.readings.dto.response.PublicWorkResponse;
+import ru.zvorykin.readings.dto.response.UserResponse;
 import ru.zvorykin.readings.dto.response.WorkResponse;
 import ru.zvorykin.readings.exception.AccessDeniedException;
 import ru.zvorykin.readings.exception.BusinessException;
 import ru.zvorykin.readings.exception.ResourceNotFoundException;
 import ru.zvorykin.readings.repository.DirectionRepository;
+import ru.zvorykin.readings.repository.UserRepository;
 import ru.zvorykin.readings.repository.WorkRepository;
 import ru.zvorykin.readings.security.SecurityUtils;
 
@@ -33,9 +36,15 @@ public class WorkService {
     private final EmailService emailService;
     private final SecurityUtils securityUtils;
     private final WorkMapper workMapper;
+    private final ReadingsScheduleService readingsScheduleService;
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+    private final DirectionService directionService;
 
     @Transactional
     public WorkResponse createWork(WorkCreateRequest request) {
+        readingsScheduleService.requireSubmissionAllowed();
+
         User author = securityUtils.getCurrentUser();
         Direction direction = directionRepository.findById(request.getDirectionId())
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -66,11 +75,57 @@ public class WorkService {
     }
 
     @Transactional
+    public WorkResponse createAndSubmitWork(WorkCreateRequest request, MultipartFile file) {
+        readingsScheduleService.requireSubmissionAllowed();
+
+        User author = securityUtils.getCurrentUser();
+        Direction direction = directionRepository.findById(request.getDirectionId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Секция не найдена: " + request.getDirectionId()));
+
+        if (workRepository.existsByAuthor_IdAndDirection_Id(author.getId(), direction.getId())) {
+            throw new BusinessException(
+                    "В этой секции у вас уже есть работа. Разрешена только одна работа на секцию.");
+        }
+
+        Work work = Work.builder()
+                .title(request.getTitle())
+                .annotation(request.getAnnotation())
+                .authorsLine(trimToNull(request.getAuthorsLine()))
+                .university(trimToNull(request.getUniversity()))
+                .city(trimToNull(request.getCity()))
+                .author(author)
+                .direction(direction)
+                .conferenceId(null)
+                .status(WorkStatus.SUBMITTED)
+                .submittedAt(LocalDateTime.now())
+                .build();
+
+        if (direction.getReviewer() != null) {
+            work.setReviewer(direction.getReviewer());
+        }
+
+        Work saved = workRepository.save(work);
+        String storedFilename = fileStorageService.store(file, saved.getId());
+        saved.setFilePath(storedFilename);
+        saved.setOriginalFilename(file.getOriginalFilename());
+        saved.setReviewerComment(null);
+        saved = workRepository.save(saved);
+
+        notifyReviewerWorkSubmitted(saved);
+        return workMapper.toResponse(saved);
+    }
+
+    @Transactional
     public WorkResponse uploadFile(Long workId, MultipartFile file) {
         User currentUser = securityUtils.getCurrentUser();
         Work work = getWorkOrThrow(workId);
 
         ensureAuthorOwnsWork(currentUser, work);
+
+        if (work.getStatus() != WorkStatus.REVISION_REQUIRED) {
+            readingsScheduleService.requireSubmissionAllowed();
+        }
 
         if (work.getStatus() != WorkStatus.DRAFT && work.getStatus() != WorkStatus.REVISION_REQUIRED) {
             throw new BusinessException(
@@ -94,6 +149,10 @@ public class WorkService {
         Work work = getWorkOrThrow(workId);
 
         ensureAuthorOwnsWork(currentUser, work);
+
+        if (work.getStatus() != WorkStatus.REVISION_REQUIRED) {
+            readingsScheduleService.requireSubmissionAllowed();
+        }
 
         if (work.getFilePath() == null) {
             throw new BusinessException("Перед отправкой необходимо загрузить файл работы");
@@ -140,6 +199,49 @@ public class WorkService {
     public List<WorkResponse> getApprovedWorks() {
         return workRepository.findAllApproved().stream()
                 .map(workMapper::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PublicWorkResponse getApprovedWorkPublic(Long workId) {
+        Work work = getWorkOrThrow(workId);
+        if (work.getStatus() != WorkStatus.APPROVED) {
+            throw new ResourceNotFoundException("Работа не найдена: " + workId);
+        }
+        return PublicWorkResponse.builder()
+                .id(work.getId())
+                .title(work.getTitle())
+                .annotation(work.getAnnotation())
+                .authorsLine(work.getAuthorsLine())
+                .university(work.getUniversity())
+                .city(work.getCity())
+                .direction(directionService.toResponse(work.getDirection()))
+                .originalFilename(work.getOriginalFilename())
+                .createdAt(work.getCreatedAt())
+                .submittedAt(work.getSubmittedAt())
+                .reviewedAt(work.getReviewedAt())
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public Work getApprovedWorkEntityOrThrow(Long workId) {
+        Work work = getWorkOrThrow(workId);
+        if (work.getStatus() != WorkStatus.APPROVED) {
+            throw new ResourceNotFoundException("Работа не найдена: " + workId);
+        }
+        return work;
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserResponse> searchCoauthors(String query) {
+        User currentUser = securityUtils.getCurrentUser();
+        String q = query == null ? "" : query.trim();
+        if (q.length() < 2) {
+            return List.of();
+        }
+        return userRepository.searchActiveAuthors(q, currentUser.getId()).stream()
+                .limit(12)
+                .map(userMapper::toResponse)
                 .toList();
     }
 

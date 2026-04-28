@@ -2,16 +2,146 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiFetch, downloadWorkFile, formatApiError } from '../api.js';
 import { displaySectionLabelForWork } from '../data/conferenceSections.js';
+import { WORK_STATUS_RU } from '../data/workStatusLabels.js';
+
+function ArrowRight() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M9 6l6 6-6 6"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function WorkStatusIcon({ status }) {
+  const title = WORK_STATUS_RU[status] || status;
+  let icon = null;
+  const statusClass =
+    status === 'APPROVED'
+      ? 'approved'
+      : status === 'REJECTED'
+        ? 'rejected'
+        : status === 'REVISION_REQUIRED'
+          ? 'revision'
+          : status === 'UNDER_REVIEW'
+            ? 'review'
+            : status === 'SUBMITTED'
+              ? 'submitted'
+              : 'default';
+
+  if (status === 'APPROVED') {
+    icon = (
+      <path
+        d="M20 6L9 17l-5-5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    );
+  } else if (status === 'REJECTED') {
+    icon = (
+      <>
+        <path d="M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </>
+    );
+  } else if (status === 'REVISION_REQUIRED') {
+    icon = (
+      <>
+        <path
+          d="M12 20h9"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>
+    );
+  } else if (status === 'UNDER_REVIEW') {
+    icon = (
+      <>
+        <path
+          d="M12 2a10 10 0 1010 10"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M12 6v6l4 2"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>
+    );
+  } else if (status === 'SUBMITTED') {
+    icon = (
+      <>
+        <path
+          d="M22 2L11 13"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M22 2l-7 20-4-9-9-4 20-7z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>
+    );
+  } else {
+    icon = (
+      <>
+        <path
+          d="M12 22a10 10 0 110-20 10 10 0 010 20z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path d="M12 16v-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M12 8h.01" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      </>
+    );
+  }
+
+  return (
+    <div className={`author-work-status author-work-status--${statusClass}`} aria-label={title}>
+      <div className="author-work-status-icon" role="img" aria-hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          {icon}
+        </svg>
+      </div>
+      <div className="author-work-status-pop" aria-hidden>
+        {title}
+      </div>
+    </div>
+  );
+}
 
 export default function Author() {
-  const [directions, setDirections] = useState([]);
   const [works, setWorks] = useState([]);
-  const [title, setTitle] = useState('');
-  const [annotation, setAnnotation] = useState('');
-  const [directionId, setDirectionId] = useState('');
   const [err, setErr] = useState('');
   const [ok, setOk] = useState('');
-  const [loading, setLoading] = useState(false);
 
   async function refresh() {
     const w = await apiFetch('/api/works/my');
@@ -22,8 +152,6 @@ export default function Author() {
     let c = false;
     (async () => {
       try {
-        const list = await apiFetch('/api/directions');
-        if (!c) setDirections(list || []);
         await refresh();
       } catch (ex) {
         if (!c) setErr(formatApiError(ex.body || ex));
@@ -33,56 +161,6 @@ export default function Author() {
       c = true;
     };
   }, []);
-
-  const usedDirectionIds = useMemo(() => {
-    const s = new Set();
-    works.forEach((w) => {
-      if (w.direction?.id != null) s.add(String(w.direction.id));
-    });
-    return s;
-  }, [works]);
-
-  const availableDirections = useMemo(
-    () => directions.filter((d) => !usedDirectionIds.has(String(d.id))),
-    [directions, usedDirectionIds]
-  );
-
-  useEffect(() => {
-    if (!availableDirections.length) return;
-    const ids = new Set(availableDirections.map((d) => String(d.id)));
-    if (!directionId || !ids.has(directionId)) {
-      setDirectionId(String(availableDirections[0].id));
-    }
-  }, [availableDirections, directionId]);
-
-  const directionsSorted = useMemo(() => {
-    return [...directions].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru'));
-  }, [directions]);
-
-  async function createWork(e) {
-    e.preventDefault();
-    setErr('');
-    setOk('');
-    setLoading(true);
-    try {
-      await apiFetch('/api/works', {
-        method: 'POST',
-        body: JSON.stringify({
-          title,
-          annotation: annotation || undefined,
-          directionId: Number(directionId),
-        }),
-      });
-      setOk('Работа создана');
-      setTitle('');
-      setAnnotation('');
-      await refresh();
-    } catch (ex) {
-      setErr(formatApiError(ex.body || ex));
-    } finally {
-      setLoading(false);
-    }
-  }
 
   async function uploadFile(workId, file) {
     if (!file) return;
@@ -111,12 +189,13 @@ export default function Author() {
     }
   }
 
-  function sectionLink(w) {
-    if (!w.direction?.id) return displaySectionLabelForWork(w);
-    return (
-      <Link to={`/author/sections/${w.direction.id}`}>{displaySectionLabelForWork(w)}</Link>
-    );
-  }
+  const worksSorted = useMemo(() => {
+    return [...works].sort((a, b) => {
+      const at = new Date(a.reviewedAt || a.submittedAt || a.createdAt || 0).getTime();
+      const bt = new Date(b.reviewedAt || b.submittedAt || b.createdAt || 0).getTime();
+      return bt - at;
+    });
+  }, [works]);
 
   return (
     <div>
@@ -128,120 +207,63 @@ export default function Author() {
       </div>
 
       <div className="card">
-        <h3>Секции</h3>
-        <p className="hint">
-          Работы подаются в тематические секции. У каждой секции может быть не более одной вашей работы.
-        </p>
-        {directionsSorted.length === 0 && <p>Секций в системе пока нет — обратитесь к администратору.</p>}
-        {directionsSorted.length > 0 && (
-          <div className="conference-table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Секция</th>
-                  <th>Код</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {directionsSorted.map((d) => (
-                  <tr key={d.id}>
-                    <td>{d.name}</td>
-                    <td className="mono">{d.code}</td>
-                    <td>
-                      <Link to={`/author/sections/${d.id}`}>Открыть</Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      <div className="card">
-        <h3>Новая работа</h3>
-        {availableDirections.length > 0 ? (
-          <>
-            <p className="hint">Выберите секцию и создайте черновик. Затем загрузите PDF и отправьте на проверку.</p>
-            <form onSubmit={createWork}>
-              <div className="field">
-                <label>Название</label>
-                <input value={title} onChange={(e) => setTitle(e.target.value)} required />
-              </div>
-              <div className="field">
-                <label>Аннотация</label>
-                <textarea value={annotation} onChange={(e) => setAnnotation(e.target.value)} />
-              </div>
-              <div className="field">
-                <label>Секция</label>
-                <select
-                  value={directionId}
-                  onChange={(e) => setDirectionId(e.target.value)}
-                  required
-                >
-                  {availableDirections.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.code} — {d.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <button type="submit" className="btn btn-primary" disabled={loading}>
-                Создать черновик
-              </button>
-            </form>
-          </>
-        ) : directionsSorted.length > 0 ? (
-          <p className="callout-info">
-            У вас уже есть работа по каждой доступной секции (не более одной на секцию). При необходимости
-            удалите черновик или дождитесь решения рецензента.
-          </p>
-        ) : (
-          <p className="hint">Нет секций для подачи.</p>
-        )}
-      </div>
-
-      <div className="card">
         <h3>Мои работы</h3>
         <button type="button" className="btn" onClick={() => refresh()}>
           Обновить
         </button>
-        {works.length === 0 && <p>Нет работ.</p>}
-        {works.map((w) => (
-          <div key={w.id} style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid #eee' }}>
-            <p>
-              <strong>#{w.id}</strong>{' '}
-              <Link to={`/author/works/${w.id}`}>{w.title}</Link>{' '}
-              <span className="badge">{w.status}</span>
-            </p>
-            <p className="mono">
-              Файл: {w.originalFilename || '—'} · Секция: {sectionLink(w)}
-            </p>
-            {(w.status === 'REVISION_REQUIRED' || w.status === 'REJECTED') && w.reviewerComment && (
-              <pre className="comment-block" style={{ marginTop: 8 }}>
-                {w.reviewerComment}
-              </pre>
-            )}
-            <div className="row">
-              <Link className="btn" to={`/author/works/${w.id}`} style={{ textDecoration: 'none' }}>
-                Подробнее
-              </Link>
-              <label className="btn">
-                Загрузить файл
-                <input type="file" hidden onChange={(e) => uploadFile(w.id, e.target.files?.[0])} />
-              </label>
-              <button type="button" className="btn btn-primary" onClick={() => submitWork(w.id)}>
-                Отправить на проверку
-              </button>
-              {w.originalFilename && (
-                <button type="button" className="btn" onClick={() => downloadWorkFile(w.id, w.originalFilename)}>
-                  Скачать
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
+        {worksSorted.length === 0 && <p>Нет работ.</p>}
+        {worksSorted.length > 0 && (
+          <ol className="readings-work-list" role="list" style={{ marginTop: 12 }}>
+            {worksSorted.map((w, idx) => (
+              <li key={w.id} className="readings-work-item">
+                <div className="readings-work-main">
+                  <div className="readings-work-title">
+                    <span className="readings-work-num">{idx + 1}.</span>{' '}
+                    {w.title}
+                  </div>
+                  <div className="readings-work-meta">
+                    <span>{displaySectionLabelForWork(w)}</span>
+                    <span className="readings-work-sep">·</span>
+                    <span>{w.originalFilename || 'файл не загружен'}</span>
+                  </div>
+                  {(w.status === 'REVISION_REQUIRED' || w.status === 'REJECTED') && w.reviewerComment && (
+                    <pre className="comment-block" style={{ marginTop: 8 }}>
+                      {w.reviewerComment}
+                    </pre>
+                  )}
+                  <div className="row" style={{ marginTop: 10 }}>
+                    {w.status === 'REVISION_REQUIRED' && (
+                      <label className="btn" style={{ margin: 0 }}>
+                        Загрузить файл
+                        <input type="file" hidden onChange={(e) => uploadFile(w.id, e.target.files?.[0])} />
+                      </label>
+                    )}
+                    {w.status === 'REVISION_REQUIRED' && (
+                      <button type="button" className="btn btn-primary" onClick={() => submitWork(w.id)}>
+                        Отправить
+                      </button>
+                    )}
+                    {w.originalFilename && (
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => downloadWorkFile(w.id, w.originalFilename)}
+                      >
+                        Скачать
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="author-work-right">
+                  <WorkStatusIcon status={w.status} />
+                  <Link className="readings-work-arrow" to={`/author/works/${w.id}`} aria-label="Открыть работу">
+                    <ArrowRight />
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
     </div>
   );
