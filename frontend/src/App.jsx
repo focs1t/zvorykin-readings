@@ -4,11 +4,9 @@ import { useAuth } from './context/AuthContext.jsx';
 import { useAuthModal } from './context/AuthModalContext.jsx';
 import Home from './pages/Home.jsx';
 import ReadingsCatalog from './pages/ReadingsCatalog.jsx';
-import Sections from './pages/Sections.jsx';
 import ProgramCommittee from './pages/ProgramCommittee.jsx';
 import OrganizingCommittee from './pages/OrganizingCommittee.jsx';
 import SoftwareRequirements from './pages/SoftwareRequirements.jsx';
-import PublicWorks from './pages/PublicWorks.jsx';
 import WorkPublicDetail from './pages/WorkPublicDetail.jsx';
 import AdminWorkDetail from './pages/AdminWorkDetail.jsx';
 import Author from './pages/Author.jsx';
@@ -59,11 +57,22 @@ function Layout({ children }) {
           </Link>
           <nav className="site-nav" aria-label="Основная навигация">
             <Link to="/readings">Чтения</Link>
-            <Link to="/sections">Секции</Link>
-            <Link to="/program-committee">Программный комитет</Link>
-            <Link to="/organizing-committee">Оргкомитет</Link>
-            <Link to="/software">ПО для просмотра</Link>
-            <Link to="/public">Одобренные работы</Link>
+            <div className="site-nav-dropdown">
+              <button type="button" className="site-nav-dropdown-trigger" aria-haspopup="menu">
+                Материалы конференции
+              </button>
+              <div className="site-nav-dropdown-menu" role="menu" aria-label="Материалы конференции">
+                <Link role="menuitem" to="/program-committee">
+                  Программный комитет
+                </Link>
+                <Link role="menuitem" to="/organizing-committee">
+                  Организационный комитет
+                </Link>
+                <Link role="menuitem" to="/software">
+                  Требования к ПО
+                </Link>
+              </div>
+            </div>
             {!isAuthenticated && (
               <>
                 <button type="button" className="nav-link-btn" onClick={openLogin}>
@@ -75,13 +84,10 @@ function Layout({ children }) {
               </>
             )}
             {isAuthenticated && user?.role === 'AUTHOR' && <Link to="/author">Автор</Link>}
-            {isAuthenticated && (user?.role === 'REVIEWER' || user?.role === 'ADMIN') && (
-              <Link to="/review">Рецензент</Link>
-            )}
+            {isAuthenticated && user?.role === 'REVIEWER' && <Link to="/review">Рецензент</Link>}
             {isAuthenticated && user?.role === 'ADMIN' && <Link to="/admin">Админ</Link>}
             {isAuthenticated && (
               <>
-                <span className="badge badge-on-gradient">{user?.role}</span>
                 <button type="button" className="btn btn-on-gradient" onClick={logout}>
                   Выйти
                 </button>
@@ -115,13 +121,11 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/readings" element={<ReadingsCatalog />} />
-        <Route path="/sections" element={<Sections />} />
         <Route path="/program-committee" element={<ProgramCommittee />} />
         <Route path="/organizing-committee" element={<OrganizingCommittee />} />
         <Route path="/software" element={<SoftwareRequirements />} />
         <Route path="/login" element={<OpenAuthModalThenHome mode="login" />} />
         <Route path="/register" element={<OpenAuthModalThenHome mode="register" />} />
-        <Route path="/public" element={<PublicWorks />} />
         <Route path="/works/:workId" element={<WorkPublicDetail />} />
         <Route
           path="/admin/works/:workId"
