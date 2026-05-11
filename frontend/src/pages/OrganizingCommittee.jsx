@@ -67,7 +67,7 @@ export default function OrganizingCommittee() {
         </Link>
       </div>
       <InfoPage
-        eyebrow={`${activeYear} год`}
+        eyebrow="Материалы конференции"
         title="Организационный комитет"
         intro="Состав организационного комитета по выбранному году."
       >
@@ -85,9 +85,7 @@ export default function OrganizingCommittee() {
 
           {err && <div className="err">{err}</div>}
 
-          {!err && entries.length === 0 && (
-            <p className="hint">Состав организационного комитета за {activeYear} год не задан.</p>
-          )}
+          {!err && entries.length === 0 && <p className="hint">Состав организационного комитета не задан.</p>}
 
           {groups.map((g) => {
             const many = g.entries.length > 1;

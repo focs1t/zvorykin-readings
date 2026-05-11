@@ -12,6 +12,7 @@ import AdminWorkDetail from './pages/AdminWorkDetail.jsx';
 import Author from './pages/Author.jsx';
 import AuthorWorkDetail from './pages/AuthorWorkDetail.jsx';
 import Reviewer from './pages/Reviewer.jsx';
+import ReviewerWorkDetail from './pages/ReviewerWorkDetail.jsx';
 import Admin from './pages/Admin.jsx';
 
 function Protected({ children, roles }) {
@@ -99,15 +100,30 @@ function Layout({ children }) {
       <main className="site-main">{children}</main>
       <footer className="site-footer" role="contentinfo">
         <div className="site-footer-inner">
-          <p className="site-footer-line">
-            <strong>Зворыкинские чтения</strong>
-            <span className="site-footer-sep"> · </span>
-            <span>Научные студенческие чтения · подача работ и рецензирование в одном месте</span>
-          </p>
-          <p className="site-footer-tech">
-            Интерфейс через API на <code className="site-footer-code">localhost:8080</code>, прокси{' '}
-            <code className="site-footer-code">/api</code> при{' '}
-            <code className="site-footer-code">npm run dev</code>
+          <div className="site-footer-grid">
+            <p className="site-footer-line">
+              <strong>Зворыкинские чтения</strong>
+              <span className="site-footer-sep"> · </span>
+              <span>подача работ и рецензирование</span>
+            </p>
+            <nav className="site-footer-nav" aria-label="Навигация в подвале">
+              <Link to="/readings">Чтения</Link>
+              <span className="site-footer-nav-sep" aria-hidden>
+                ·
+              </span>
+              <Link to="/program-committee">Программный комитет</Link>
+              <span className="site-footer-nav-sep" aria-hidden>
+                ·
+              </span>
+              <Link to="/organizing-committee">Организационный комитет</Link>
+              <span className="site-footer-nav-sep" aria-hidden>
+                ·
+              </span>
+              <Link to="/software">Требования к ПО</Link>
+            </nav>
+          </div>
+          <p className="site-footer-meta site-footer-meta-bottom">
+            © {new Date().getFullYear()} · Материалы конференции и кабинет участника
           </p>
         </div>
       </footer>
@@ -156,6 +172,14 @@ export default function App() {
           element={
             <Protected roles={['REVIEWER', 'ADMIN']}>
               <Reviewer />
+            </Protected>
+          }
+        />
+        <Route
+          path="/review/works/:workId"
+          element={
+            <Protected roles={['REVIEWER', 'ADMIN']}>
+              <ReviewerWorkDetail />
             </Protected>
           }
         />

@@ -13,7 +13,6 @@ public class WorkResponse {
 
     private Long id;
     private String title;
-    private String annotation;
     private String authorsLine;
     private String university;
     private String city;

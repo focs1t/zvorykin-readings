@@ -51,7 +51,6 @@ public class WorkController {
     public WorkResponse submitNewWork(
             @RequestParam Long directionId,
             @RequestParam String title,
-            @RequestParam(required = false) String annotation,
             @RequestParam(required = false) String authorsLine,
             @RequestParam(required = false) String university,
             @RequestParam(required = false) String city,
@@ -60,7 +59,6 @@ public class WorkController {
         WorkCreateRequest req = new WorkCreateRequest();
         req.setDirectionId(directionId);
         req.setTitle(title);
-        req.setAnnotation(annotation);
         req.setAuthorsLine(authorsLine);
         req.setUniversity(university);
         req.setCity(city);

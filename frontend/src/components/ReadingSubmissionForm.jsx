@@ -22,7 +22,6 @@ export default function ReadingSubmissionForm({
   const [coauthorBusy, setCoauthorBusy] = useState(false);
   const [university, setUniversity] = useState('');
   const [city, setCity] = useState('');
-  const [annotation, setAnnotation] = useState('');
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(null);
@@ -95,7 +94,6 @@ export default function ReadingSubmissionForm({
       const fd = new FormData();
       fd.append('directionId', String(direction.id));
       fd.append('title', title);
-      if (annotation.trim()) fd.append('annotation', annotation.trim());
       if (normalizedAuthors.length) fd.append('authorsLine', normalizedAuthors.join('\n'));
       if (university.trim()) fd.append('university', university.trim());
       if (city.trim()) fd.append('city', city.trim());
@@ -113,7 +111,6 @@ export default function ReadingSubmissionForm({
       setCoauthorModalOpen(false);
       setUniversity('');
       setCity('');
-      setAnnotation('');
       setFile(null);
       onSubmitted?.();
     } catch (ex) {
@@ -255,16 +252,6 @@ export default function ReadingSubmissionForm({
               disabled={busy}
             />
           </div>
-        </div>
-        <div className="field">
-          <label htmlFor={`rs-ann-${direction.id}`}>Аннотация (необязательно)</label>
-          <textarea
-            id={`rs-ann-${direction.id}`}
-            value={annotation}
-            onChange={(e) => setAnnotation(e.target.value)}
-            rows={3}
-            disabled={busy}
-          />
         </div>
         <div className="field">
           <label htmlFor={`rs-file-${direction.id}`}>Файл работы (PDF)</label>

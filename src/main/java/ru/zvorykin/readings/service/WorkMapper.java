@@ -17,7 +17,6 @@ public class WorkMapper {
         return WorkResponse.builder()
                 .id(work.getId())
                 .title(work.getTitle())
-                .annotation(work.getAnnotation())
                 .authorsLine(work.getAuthorsLine())
                 .university(work.getUniversity())
                 .city(work.getCity())

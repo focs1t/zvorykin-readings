@@ -1,6 +1,5 @@
 /** Подписи статусов работ для автора и публичного каталога */
 export const WORK_STATUS_RU = {
-  DRAFT: 'Черновик',
   SUBMITTED: 'Отправлено на проверку',
   UNDER_REVIEW: 'На проверке',
   REVISION_REQUIRED: 'Требуются исправления',

@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 public class PublicWorkResponse {
     Long id;
     String title;
-    String annotation;
     String authorsLine;
     String university;
     String city;

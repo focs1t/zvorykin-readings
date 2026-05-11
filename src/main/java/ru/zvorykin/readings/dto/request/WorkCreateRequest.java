@@ -10,8 +10,6 @@ public class WorkCreateRequest {
     @NotBlank(message = "Название работы обязательно")
     private String title;
 
-    private String annotation;
-
     /** Авторы для публикации (несколько через запятую или с новой строки) */
     private String authorsLine;
 

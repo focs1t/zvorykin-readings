@@ -13,6 +13,7 @@ export default function WorkPublicDetail() {
   const [work, setWork] = useState(null);
   const [err, setErr] = useState('');
   const [fileErr, setFileErr] = useState('');
+  const [showPdf, setShowPdf] = useState(false);
 
   useEffect(() => {
     let c = false;
@@ -74,7 +75,26 @@ export default function WorkPublicDetail() {
       {work && (
         <div className="card">
           <h3>Просмотр</h3>
-          <WorkPdfViewer workId={work.id} publicMode onLoadError={(m) => setFileErr(m)} />
+          <div className="row" style={{ marginTop: 10 }}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={!work.originalFilename}
+              onClick={() => setShowPdf((v) => !v)}
+            >
+              {showPdf ? 'Скрыть PDF' : 'Показать PDF'}
+            </button>
+            {!work.originalFilename && (
+              <span className="hint" style={{ margin: 0 }}>
+                Файл не загружен
+              </span>
+            )}
+          </div>
+          {showPdf && (
+            <div style={{ marginTop: 12 }}>
+              <WorkPdfViewer workId={work.id} publicMode onLoadError={(m) => setFileErr(m)} />
+            </div>
+          )}
         </div>
       )}
     </div>

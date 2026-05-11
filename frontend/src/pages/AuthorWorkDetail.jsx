@@ -277,11 +277,6 @@ export default function AuthorWorkDetail() {
       )}
 
       <div className="card">
-        <h3>Аннотация</h3>
-        <p>{work.annotation?.trim() ? work.annotation : '—'}</p>
-      </div>
-
-      <div className="card">
         <h3 style={{ marginTop: 0 }}>Тезисы</h3>
         {theses.length === 0 && <p>Тезисов пока нет (их добавляет рецензент или администратор).</p>}
         {theses.length > 0 && (

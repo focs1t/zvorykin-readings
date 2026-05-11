@@ -69,6 +69,18 @@ function formatScheduleInstant(iso) {
   return d.toLocaleString('ru-RU', { dateStyle: 'long', timeStyle: 'short' });
 }
 
+function formatScheduleInstantShort(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return `${dd}.${mm}.${yyyy} ${hh}:${mi}`;
+}
+
 function getSubmissionClosedLead(phase, schedule) {
   switch (phase) {
     case 'SCHEDULE_NOT_SET':
@@ -94,7 +106,7 @@ function getPhaseBannerText(phase, schedule) {
     case 'PRE_SUBMISSION':
       return 'Приём материалов текущего года ещё не открыт. Ознакомьтесь с работами прошлых лет — выберите нужный год.';
     case 'SUBMISSION_OPEN':
-      return `Открыт приём работ на конференцию (${schedule?.editionYear ?? ''} год). Заполните форму ниже; после отправки статус можно отследить в личном кабинете автора.`;
+      return `Открыт приём работ на конференцию (${schedule?.editionYear ?? ''} год).`;
     case 'BETWEEN_SUBMISSION_AND_READING':
       return 'Приём работ завершён; публикуются одобренные материалы. При необходимости выберите год или «Все годы».';
     case 'READING_ONGOING':
@@ -104,6 +116,21 @@ function getPhaseBannerText(phase, schedule) {
     default:
       return '';
   }
+}
+
+function ClockIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M12 22a10 10 0 110-20 10 10 0 010 20z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M12 6v6l4 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 export default function ReadingsCatalog() {
@@ -343,12 +370,57 @@ export default function ReadingsCatalog() {
                   <div className={`readings-phase-banner readings-phase-${phase}`}>
                     <p className="readings-phase-banner-main">{getPhaseBannerText(phase, schedule)}</p>
                     {schedule.scheduleConfigured && (
-                      <p className="hint readings-phase-dates">
-                        Приём материалов: с {formatScheduleInstant(schedule.submissionOpen)} по{' '}
-                        {formatScheduleInstant(schedule.submissionClose)} · Чтения: с{' '}
-                        {formatScheduleInstant(schedule.readingStart)} по {formatScheduleInstant(schedule.readingEnd)}
-                        {schedule.editionYear != null ? ` · выпуск ${schedule.editionYear} года` : ''}
-                      </p>
+                      <div className="readings-phase-sub">
+                        <span className="hint" style={{ margin: 0 }}>
+                          Заполните форму ниже; статус можно отследить в кабинете автора.
+                        </span>
+                        <div className="readings-calendar-wrap">
+                          <button type="button" className="readings-calendar-btn" aria-label="Даты конференции">
+                            <ClockIcon />
+                          </button>
+                          <div className="readings-calendar-popover" role="tooltip">
+                            <div className="readings-cal-section">
+                              <span className="readings-cal-section-title">Приём материалов</span>
+                              <div className="readings-cal-row">
+                                <span className="readings-cal-k">с</span>
+                                  <span className="readings-cal-v">
+                                    {formatScheduleInstantShort(schedule.submissionOpen)}
+                                  </span>
+                              </div>
+                              <div className="readings-cal-row">
+                                <span className="readings-cal-k">по</span>
+                                  <span className="readings-cal-v">
+                                    {formatScheduleInstantShort(schedule.submissionClose)}
+                                  </span>
+                              </div>
+                            </div>
+                            <div className="readings-cal-section" style={{ marginTop: 8 }}>
+                              <span className="readings-cal-section-title">Чтения</span>
+                              <div className="readings-cal-row">
+                                <span className="readings-cal-k">с</span>
+                                  <span className="readings-cal-v">
+                                    {formatScheduleInstantShort(schedule.readingStart)}
+                                  </span>
+                              </div>
+                              <div className="readings-cal-row">
+                                <span className="readings-cal-k">по</span>
+                                  <span className="readings-cal-v">
+                                    {formatScheduleInstantShort(schedule.readingEnd)}
+                                  </span>
+                              </div>
+                            </div>
+                            {schedule.editionYear != null && (
+                              <div className="readings-cal-section" style={{ marginTop: 8 }}>
+                                <span className="readings-cal-section-title">Выпуск</span>
+                                <div className="readings-cal-row">
+                                  <span className="readings-cal-k">год</span>
+                                  <span className="readings-cal-v">{schedule.editionYear}</span>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
                     )}
                   </div>
                 )}

@@ -67,7 +67,7 @@ export default function ProgramCommittee() {
         </Link>
       </div>
       <InfoPage
-        eyebrow={`${activeYear} год`}
+        eyebrow="Материалы конференции"
         title="Программный комитет"
         intro="Состав программного комитета по выбранному году."
       >
@@ -85,9 +85,7 @@ export default function ProgramCommittee() {
 
           {err && <div className="err">{err}</div>}
 
-          {!err && entries.length === 0 && (
-            <p className="hint">Состав программного комитета за {activeYear} год не задан.</p>
-          )}
+          {!err && entries.length === 0 && <p className="hint">Состав программного комитета не задан.</p>}
 
           {groups.map((g) => {
             const many = g.entries.length > 1;

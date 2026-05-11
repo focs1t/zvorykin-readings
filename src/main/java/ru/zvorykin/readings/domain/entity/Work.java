@@ -24,9 +24,6 @@ public class Work {
     @Column(nullable = false)
     private String title;
 
-    @Column(columnDefinition = "TEXT")
-    private String annotation;
-
     /** Отображаемые авторы (несколько ФИО — строка из каталога чтений) */
     @Column(name = "authors_line", length = 2000)
     private String authorsLine;

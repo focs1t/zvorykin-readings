@@ -78,19 +78,17 @@ export default function Home() {
 
       <div className="home-conf-strip" role="navigation" aria-label="Материалы конференции МИ ВлГУ">
         <span className="home-conf-strip-label">Материалы конференции:</span>
-        <Link to="/sections">Секции</Link>
-        <span className="home-conf-strip-sep" aria-hidden>
-          ·
-        </span>
-        <Link to="/program-committee">Программный комитет</Link>
-        <span className="home-conf-strip-sep" aria-hidden>
-          ·
-        </span>
-        <Link to="/organizing-committee">Организационный комитет</Link>
-        <span className="home-conf-strip-sep" aria-hidden>
-          ·
-        </span>
-        <Link to="/software">Требования к ПО</Link>
+        <div className="home-conf-strip-links">
+          <Link to="/program-committee">Программный комитет</Link>
+          <span className="home-conf-strip-sep" aria-hidden>
+            ·
+          </span>
+          <Link to="/organizing-committee">Организационный комитет</Link>
+          <span className="home-conf-strip-sep" aria-hidden>
+            ·
+          </span>
+          <Link to="/software">Требования к ПО</Link>
+        </div>
       </div>
 
       <section className="home-features" aria-labelledby="home-features-heading">
@@ -128,9 +126,9 @@ export default function Home() {
           Быстрый переход
         </h2>
         <div className="home-quick-grid">
-          <Link to="/public" className="home-quick-card">
-            <span className="home-quick-title">Одобренные работы</span>
-            <span className="home-quick-desc">Публичный список без входа</span>
+          <Link to="/readings" className="home-quick-card">
+            <span className="home-quick-title">Чтения</span>
+            <span className="home-quick-desc">Секции и работы по годам</span>
             <IconArrow />
           </Link>
           {isAuthenticated && user?.role === 'AUTHOR' && (
@@ -140,7 +138,7 @@ export default function Home() {
               <IconArrow />
             </Link>
           )}
-          {isAuthenticated && (user?.role === 'REVIEWER' || user?.role === 'ADMIN') && (
+          {isAuthenticated && user?.role === 'REVIEWER' && (
             <Link to="/review" className="home-quick-card">
               <span className="home-quick-title">Кабинет рецензента</span>
               <span className="home-quick-desc">Проверка работ</span>

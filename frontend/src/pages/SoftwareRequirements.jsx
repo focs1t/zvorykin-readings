@@ -10,7 +10,7 @@ export default function SoftwareRequirements() {
         </Link>
       </div>
       <InfoPage
-        eyebrow="Просмотр материалов"
+        eyebrow="Материалы конференции"
         title="Требуемое программное обеспечение"
         intro="Для работы с PDF-тезисами и этим сайтом рекомендуем современное окружение."
       >

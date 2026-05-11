@@ -62,7 +62,6 @@ public class WorkService {
 
         Work work = Work.builder()
                 .title(request.getTitle())
-                .annotation(request.getAnnotation())
                 .authorsLine(trimToNull(request.getAuthorsLine()))
                 .university(trimToNull(request.getUniversity()))
                 .city(trimToNull(request.getCity()))
@@ -179,7 +178,6 @@ public class WorkService {
         return PublicWorkResponse.builder()
                 .id(work.getId())
                 .title(work.getTitle())
-                .annotation(work.getAnnotation())
                 .authorsLine(work.getAuthorsLine())
                 .university(work.getUniversity())
                 .city(work.getCity())

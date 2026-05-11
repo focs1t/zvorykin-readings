@@ -1,49 +1,214 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiFetch, downloadWorkFile, formatApiError } from '../api.js';
+import { apiFetch, formatApiError } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import WorkPdfViewer from '../components/WorkPdfViewer.jsx';
+import { WORK_STATUS_RU } from '../data/workStatusLabels.js';
 
-function isPdfFilename(name) {
-  return Boolean(name && /\.pdf$/i.test(String(name)));
+function ArrowRight() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
-function parseSourceRect(str) {
-  if (!str) return null;
-  try {
-    const o = JSON.parse(str);
-    if (typeof o.left !== 'number' || typeof o.top !== 'number') return null;
-    return o;
-  } catch {
-    return null;
+function WorkStatusIcon({ status }) {
+  const title = WORK_STATUS_RU[status] || status;
+  let icon = null;
+  const statusClass =
+    status === 'APPROVED'
+      ? 'approved'
+      : status === 'REJECTED'
+        ? 'rejected'
+        : status === 'REVISION_REQUIRED'
+          ? 'revision'
+          : status === 'UNDER_REVIEW'
+            ? 'review'
+            : status === 'SUBMITTED'
+              ? 'submitted'
+              : 'default';
+
+  if (status === 'APPROVED') {
+    icon = (
+      <path
+        d="M20 6L9 17l-5-5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    );
+  } else if (status === 'REJECTED') {
+    icon = (
+      <>
+        <path d="M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </>
+    );
+  } else if (status === 'REVISION_REQUIRED') {
+    icon = (
+      <>
+        <path
+          d="M12 20h9"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>
+    );
+  } else if (status === 'UNDER_REVIEW') {
+    icon = (
+      <>
+        <path
+          d="M12 2a10 10 0 1010 10"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M12 6v6l4 2"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>
+    );
+  } else if (status === 'SUBMITTED') {
+    icon = (
+      <>
+        <path
+          d="M22 2L11 13"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M22 2l-7 20-4-9-9-4 20-7z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>
+    );
+  } else {
+    icon = (
+      <>
+        <path
+          d="M12 22a10 10 0 110-20 10 10 0 010 20z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path d="M12 16v-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M12 8h.01" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      </>
+    );
   }
+
+  return (
+    <div className={`author-work-status author-work-status--${statusClass}`} aria-label={title}>
+      <div className="author-work-status-icon" role="img" aria-hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          {icon}
+        </svg>
+      </div>
+      <div className="author-work-status-pop" aria-hidden>
+        {title}
+      </div>
+    </div>
+  );
+}
+
+function formatAuthorShort(u) {
+  if (!u) return '';
+  const fi = u.firstName ? `${u.firstName[0]}.` : '';
+  const mi = u.middleName ? `${u.middleName[0]}.` : '';
+  return [u.lastName, `${fi}${mi}`.trim()].filter(Boolean).join(' ').trim();
+}
+
+function normalizeNameToInitials(s) {
+  return String(s || '')
+    .replace(/\s+/g, ' ')
+    .replace(/[^\p{L}\s.]/gu, '')
+    .trim()
+    .toLowerCase();
+}
+
+function parseLastAndInitials(s) {
+  const n = normalizeNameToInitials(s);
+  if (!n) return null;
+  const parts = n.split(' ').filter(Boolean);
+  if (!parts.length) return null;
+  const last = parts[0] || '';
+  const rest = parts.slice(1).join('');
+  const letters = rest.replace(/[^a-zа-яё]/giu, '');
+  const first = letters[0] || '';
+  const middle = letters[1] || '';
+  if (!last || !first) return null;
+  return { last, first, middle, lettersLen: letters.length };
+}
+
+function samePersonByInitials(a, b) {
+  const pa = parseLastAndInitials(a);
+  const pb = parseLastAndInitials(b);
+  if (!pa || !pb) return false;
+  if (pa.last !== pb.last) return false;
+  if (pa.first !== pb.first) return false;
+  // если отчества нет в одной из форм — считаем совпадением
+  if (!pa.middle || !pb.middle) return true;
+  return pa.middle === pb.middle;
+}
+
+function formatAuthorsLine(w) {
+  const primary = formatAuthorShort(w?.author);
+  const extra = String(w?.authorsLine || '')
+    .split(/[\n,;·]+/g)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const list = [];
+  if (primary) list.push(primary);
+  for (const v of extra) {
+    if (!v) continue;
+    if (primary && samePersonByInitials(primary, v)) continue;
+    const existingIdx = list.findIndex((x) => samePersonByInitials(x, v));
+    if (existingIdx >= 0) {
+      const ex = list[existingIdx];
+      const pEx = parseLastAndInitials(ex);
+      const pV = parseLastAndInitials(v);
+      if ((pV?.lettersLen || 0) > (pEx?.lettersLen || 0)) list[existingIdx] = v;
+      continue;
+    }
+    list.push(v);
+  }
+  return list.length ? list.join(', ') : '—';
 }
 
 export default function Reviewer() {
   const { user } = useAuth();
   const [works, setWorks] = useState([]);
   const [err, setErr] = useState('');
-  const [expanded, setExpanded] = useState(null);
-  const [theses, setTheses] = useState({});
-  const [newThesis, setNewThesis] = useState({});
-  const [decision, setDecision] = useState({});
-  const pdfViewerRef = useRef(null);
+  const [statusFilter, setStatusFilter] = useState('');
 
   const isAdmin = user?.role === 'ADMIN';
 
-  function canDecide(w) {
-    if (isAdmin) {
-      return w.status === 'SUBMITTED' || w.status === 'UNDER_REVIEW';
-    }
-    return w.status === 'UNDER_REVIEW' && w.reviewer?.id === user?.id;
-  }
-
-  function canEditTheses(w) {
-    return canDecide(w);
-  }
-
   function showTakeButton(w) {
-    return w.status === 'SUBMITTED';
+    if (w.status !== 'SUBMITTED') return false;
+    if (isAdmin) return true;
+    if (!w.reviewer?.id) return true;
+    return w.reviewer?.id === user?.id;
   }
 
   async function refresh() {
@@ -66,20 +231,6 @@ export default function Reviewer() {
     };
   }, []);
 
-  async function loadTheses(workId) {
-    const list = await apiFetch(`/api/theses/work/${workId}`);
-    setTheses((t) => ({ ...t, [workId]: list || [] }));
-  }
-
-  async function toggleExpand(workId) {
-    if (expanded === workId) {
-      setExpanded(null);
-      return;
-    }
-    setExpanded(workId);
-    await loadTheses(workId);
-  }
-
   async function take(workId) {
     setErr('');
     try {
@@ -90,249 +241,106 @@ export default function Reviewer() {
     }
   }
 
-  async function decide(workId) {
-    const d = decision[workId];
-    if (!d?.status) return;
-    setErr('');
-    try {
-      await apiFetch(`/api/review/works/${workId}/decision`, {
-        method: 'PATCH',
-        body: JSON.stringify({
-          decision: d.status,
-          comment: d.comment || undefined,
-        }),
-      });
-      await refresh();
-    } catch (ex) {
-      setErr(formatApiError(ex.body || ex));
-    }
-  }
 
-  async function addThesis(workId) {
-    const text = newThesis[workId];
-    if (!text?.trim()) return;
-    setErr('');
-    try {
-      await apiFetch('/api/theses', {
-        method: 'POST',
-        body: JSON.stringify({ workId, content: text.trim() }),
-      });
-      setNewThesis((n) => ({ ...n, [workId]: '' }));
-      await loadTheses(workId);
-    } catch (ex) {
-      setErr(formatApiError(ex.body || ex));
-    }
-  }
+  const statusOptions = useMemo(() => {
+    const set = new Set();
+    for (const w of works || []) set.add(String(w.status || ''));
+    return Array.from(set).filter(Boolean).sort((a, b) => String(a).localeCompare(String(b), 'ru'));
+  }, [works]);
 
-  async function addThesisFromSelection(workId, payload) {
-    const p = typeof payload === 'string' ? { content: payload } : payload;
-    const content = p?.content?.trim();
-    if (!content) return;
-    setErr('');
-    try {
-      await apiFetch('/api/theses', {
-        method: 'POST',
-        body: JSON.stringify({
-          workId,
-          content,
-          reviewerNote: p.reviewerNote || undefined,
-          sourcePage: p.sourcePage ?? undefined,
-          sourceRect: p.sourceRect || undefined,
-        }),
-      });
-      await loadTheses(workId);
-    } catch (ex) {
-      setErr(formatApiError(ex.body || ex));
-    }
-  }
+  const filteredWorks = useMemo(() => {
+    const list = [...(works || [])];
+    if (!statusFilter) return list;
+    return list.filter((w) => String(w.status || '') === String(statusFilter));
+  }, [works, statusFilter]);
 
   return (
     <div>
+      <div className="author-back-row">
+        <Link className="author-back-link" to="/">
+          ← Главная
+        </Link>
+      </div>
+
       <div className="card">
         <h2>Кабинет рецензента</h2>
-        <Link to="/">← Главная</Link>
-        <button type="button" className="btn" style={{ marginLeft: 12 }} onClick={() => refresh().catch(() => {})}>
-          Обновить
-        </button>
         {err && <div className="err">{err}</div>}
       </div>
 
       <div className="card">
-        <h3>Работы по вашей секции</h3>
-        {works.length === 0 && <p>Нет работ (проверьте назначение рецензента на секцию).</p>}
-        {works.map((w) => (
-          <div key={w.id} style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid #eee' }}>
-            <p>
-              <strong>#{w.id}</strong> {w.title} <span className="badge">{w.status}</span>
-            </p>
-            <p className="mono">
-              Автор: {w.author?.lastName} {w.author?.firstName} · Файл: {w.originalFilename || '—'}
-              {w.status === 'UNDER_REVIEW' && w.reviewer && (
-                <>
-                  {' '}
-                  · На проверке: {w.reviewer.lastName} {w.reviewer.firstName}
-                </>
-              )}
-            </p>
-            <div className="row">
-              {showTakeButton(w) && (
-                <button type="button" className="btn" onClick={() => take(w.id)}>
-                  Взять на проверку
-                </button>
-              )}
-              {w.originalFilename && !isPdfFilename(w.originalFilename) && (
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => downloadWorkFile(w.id, w.originalFilename)}
-                >
-                  Скачать
-                </button>
-              )}
-              {w.originalFilename && (
-                <button type="button" className="btn btn-primary" onClick={() => toggleExpand(w.id)}>
-                  {expanded === w.id ? 'Скрыть просмотр' : 'Просмотр и тезисы'}
-                </button>
-              )}
-            </div>
+        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          <h3 style={{ margin: 0 }}>Работы</h3>
+        </div>
 
-            {canDecide(w) && (
-              <div className="row" style={{ marginTop: 10 }}>
-                <select
-                  value={decision[w.id]?.status || ''}
-                  onChange={(e) =>
-                    setDecision((d) => ({
-                      ...d,
-                      [w.id]: { ...d[w.id], status: e.target.value },
-                    }))
-                  }
-                >
-                  <option value="">— решение —</option>
-                  <option value="APPROVED">Одобрить</option>
-                  <option value="REVISION_REQUIRED">Требуются исправления</option>
-                  <option value="REJECTED">Отклонить</option>
-                </select>
-                <input
-                  placeholder="Комментарий (для исправлений/отклонения)"
-                  style={{ flex: 1, minWidth: 200 }}
-                  value={decision[w.id]?.comment || ''}
-                  onChange={(e) =>
-                    setDecision((d) => ({
-                      ...d,
-                      [w.id]: { ...d[w.id], comment: e.target.value },
-                    }))
-                  }
-                />
-                <button type="button" className="btn btn-primary" onClick={() => decide(w.id)}>
-                  Применить
-                </button>
-              </div>
-            )}
-
-            {!isAdmin && w.status === 'SUBMITTED' && (
-              <p className="hint" style={{ marginTop: 8, marginBottom: 0 }}>
-                Возьмите работу на проверку — после этого станет доступно решение и правка тезисов.
-              </p>
-            )}
-
-            {expanded === w.id && w.originalFilename && (
-              <div style={{ marginTop: 12 }}>
-                {isPdfFilename(w.originalFilename) ? (
-                  <>
-                    <WorkPdfViewer
-                      ref={pdfViewerRef}
-                      workId={w.id}
-                      allowThesisFromSelection={canEditTheses(w)}
-                      onAddThesis={(data) => addThesisFromSelection(w.id, data)}
-                      onLoadError={(msg) => setErr(msg)}
-                    />
-                    <p className="hint" style={{ marginTop: 10, marginBottom: 0 }}>
-                      <button
-                        type="button"
-                        className="btn"
-                        style={{ fontSize: '0.85rem' }}
-                        onClick={() => downloadWorkFile(w.id, w.originalFilename)}
-                      >
-                        Скачать PDF
-                      </button>
-                    </p>
-                  </>
-                ) : (
-                  <div style={{ marginBottom: 12 }}>
-                    <p className="hint">
-                      Встроенный просмотр с выделением поддерживается для PDF.
-                    </p>
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => downloadWorkFile(w.id, w.originalFilename)}
-                    >
-                      Скачать файл
-                    </button>
-                  </div>
-                )}
-
-                <h4 style={{ marginTop: 20 }}>Тезисы</h4>
-                <p className="hint" style={{ marginTop: 0 }}>
-                  Фрагмент с привязкой к PDF — ссылка: клик прокручивает к месту в документе выше.
-                </p>
-                <ul className="thesis-review-list">
-                  {(theses[w.id] || [])
-                    .slice()
-                    .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
-                    .map((t) => (
-                      <li key={t.id}>
-                        <div className="thesis-row-review">
-                          {isPdfFilename(w.originalFilename) && t.sourcePage != null ? (
-                            <button
-                              type="button"
-                              className="thesis-fragment-link"
-                              onClick={() => {
-                                const rect = parseSourceRect(t.sourceRect);
-                                pdfViewerRef.current?.focusAnchor({
-                                  page: t.sourcePage,
-                                  rect,
-                                });
-                              }}
-                            >
-                              {t.content}
-                            </button>
-                          ) : (
-                            <span className="thesis-plain">{t.content}</span>
-                          )}
-                          {t.reviewerNote && (
-                            <p className="thesis-reviewer-note">
-                              <strong>Замечание:</strong> {t.reviewerNote}
-                            </p>
-                          )}
-                          <span className="mono thesis-meta">
-                            {t.sourcePage != null ? `стр. ${t.sourcePage} · ` : ''}#{t.id}
-                          </span>
-                        </div>
-                      </li>
-                    ))}
-                </ul>
-                {canEditTheses(w) ? (
-                  <div className="row">
-                    <input
-                      style={{ flex: 1, minWidth: 200 }}
-                      placeholder="Новый тезис"
-                      value={newThesis[w.id] || ''}
-                      onChange={(e) => setNewThesis((n) => ({ ...n, [w.id]: e.target.value }))}
-                    />
-                    <button type="button" className="btn" onClick={() => addThesis(w.id)}>
-                      Добавить
-                    </button>
-                  </div>
-                ) : (
-                  <p className="hint" style={{ marginBottom: 0 }}>
-                    Добавление тезисов — после того как работа будет у вас на проверке.
-                  </p>
-                )}
-              </div>
-            )}
+        <div className="readings-toolbar" style={{ marginTop: 10 }}>
+          <div className="readings-toolbar-item" style={{ minWidth: 240 }}>
+            <label htmlFor="rev-status">Статус</label>
+            <select id="rev-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+              <option value="">Все</option>
+              {statusOptions.map((s) => (
+                <option key={s} value={s}>
+                  {WORK_STATUS_RU[s] || s}
+                </option>
+              ))}
+            </select>
           </div>
-        ))}
+        </div>
+
+        {!filteredWorks.length && <p className="hint">Работ по выбранным условиям нет.</p>}
+
+        {filteredWorks.length > 0 && (
+          <ol className="readings-work-list" role="list" style={{ marginTop: 12 }}>
+            {filteredWorks.map((w, idx) => {
+              const lockedByOther =
+                !isAdmin && w.status === 'SUBMITTED' && w.reviewer?.id && w.reviewer?.id !== user?.id;
+              const n = idx + 1;
+
+              return (
+                <li key={w.id} className="readings-work-item" id={`review-work-${w.id}`}>
+                  <div className="readings-work-main">
+                    <div className="readings-work-title">
+                      <span className="readings-work-num">{n}.</span> {w.title}
+                    </div>
+                    <div className="readings-work-meta">
+                      <span>#{w.id}</span>
+                      <span className="readings-work-sep">·</span>
+                      <span>{w.direction?.name || '—'}</span>
+                      <span className="readings-work-sep">·</span>
+                      <span>{w.originalFilename || 'файл не загружен'}</span>
+                    </div>
+                    <p className="hint" style={{ marginTop: 6, marginBottom: 0 }}>
+                      <strong>Авторы:</strong> {formatAuthorsLine(w)}
+                    </p>
+                    {lockedByOther && (
+                      <p className="hint" style={{ marginTop: 6, marginBottom: 0 }}>
+                        Эту работу уже взял другой рецензент — перепроверку делает он же.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="author-work-right">
+                    <WorkStatusIcon status={w.status} />
+                    <div className="row" style={{ margin: 0 }}>
+                      {showTakeButton(w) && (
+                        <button
+                          type="button"
+                          className="btn"
+                          onClick={() => take(w.id)}
+                          disabled={!isAdmin && w.reviewer?.id && w.reviewer?.id !== user?.id}
+                        >
+                          {w.reviewer?.id === user?.id ? 'Продолжить проверку' : 'Взять на проверку'}
+                        </button>
+                      )}
+                      <Link className="readings-work-arrow" to={`/review/works/${w.id}`} aria-label="Открыть работу">
+                        <ArrowRight />
+                      </Link>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
       </div>
     </div>
   );
