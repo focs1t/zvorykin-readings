@@ -47,7 +47,7 @@ public class SecurityConfig {
                     "/webjars/**"
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/directions/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/works/approved").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/works/approved/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/works/public/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/readings/schedule").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/committees/**").permitAll()

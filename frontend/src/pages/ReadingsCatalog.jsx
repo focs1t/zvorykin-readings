@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiFetch, formatApiError } from '../api.js';
+import { apiFetch, buildApiUrl, fetchApprovedBundleBlob, formatApiError } from '../api.js';
 import ReadingSubmissionForm from '../components/ReadingSubmissionForm.jsx';
 import WorkStatusLegend from '../components/WorkStatusLegend.jsx';
 import { CONFERENCE_SECTIONS, normalizeSectionTitle } from '../data/conferenceSections.js';
@@ -8,9 +8,21 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 const WORKS_PAGE_SIZE = 15;
 
+/**
+ * Год работы в каталоге — как на сервере (LocalDateTime.getYear()), без сдвига из‑за часового пояса
+ * браузера при разборе ISO без таймзоны.
+ */
 function workYear(w) {
   const iso = w.reviewedAt || w.submittedAt || w.createdAt;
-  if (!iso) return null;
+  if (iso == null) return null;
+  if (Array.isArray(iso) && iso.length >= 1) {
+    const y = Number(iso[0]);
+    return Number.isInteger(y) ? y : null;
+  }
+  if (typeof iso === 'string') {
+    const m = iso.match(/^(\d{4})-\d{2}-\d{2}/);
+    if (m) return parseInt(m[1], 10);
+  }
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? null : d.getFullYear();
 }
@@ -133,6 +145,34 @@ function ClockIcon() {
   );
 }
 
+function EnterFullscreenIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ExitFullscreenIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 8h3a2 2 0 0 1 2-2V3"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default function ReadingsCatalog() {
   const currentYear = new Date().getFullYear();
   const { user, isAuthenticated } = useAuth();
@@ -148,6 +188,13 @@ export default function ReadingsCatalog() {
   const [worksQuery, setWorksQuery] = useState('');
   const [worksSort, setWorksSort] = useState('date_desc');
   const [worksPage, setWorksPage] = useState(0);
+  const [showBundle, setShowBundle] = useState(false);
+  const [bundleBlobUrl, setBundleBlobUrl] = useState(null);
+  const [bundleLoading, setBundleLoading] = useState(false);
+  const [bundleErr, setBundleErr] = useState('');
+  const bundleUrlRef = useRef(null);
+  const bundleViewerRef = useRef(null);
+  const [bundleFullscreen, setBundleFullscreen] = useState(false);
   const [err, setErr] = useState('');
 
   async function reloadData() {
@@ -252,6 +299,82 @@ export default function ReadingsCatalog() {
     () => (activeCatalogSection ? resolveDirection(directions, activeCatalogSection) : null),
     [directions, activeCatalogSection]
   );
+
+  useEffect(() => {
+    if (!showBundle || !activeYear || !dir?.id) {
+      if (bundleUrlRef.current) {
+        URL.revokeObjectURL(bundleUrlRef.current);
+        bundleUrlRef.current = null;
+      }
+      setBundleBlobUrl(null);
+      setBundleErr('');
+      setBundleLoading(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    if (bundleUrlRef.current) {
+      URL.revokeObjectURL(bundleUrlRef.current);
+      bundleUrlRef.current = null;
+    }
+    setBundleBlobUrl(null);
+    setBundleErr('');
+    setBundleLoading(true);
+
+    (async () => {
+      try {
+        const blob = await fetchApprovedBundleBlob(activeYear, dir.id);
+        if (cancelled) return;
+        const url = URL.createObjectURL(blob);
+        bundleUrlRef.current = url;
+        setBundleBlobUrl(url);
+      } catch (e) {
+        if (!cancelled) setBundleErr(e?.message || String(e));
+      } finally {
+        if (!cancelled) setBundleLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      if (bundleUrlRef.current) {
+        URL.revokeObjectURL(bundleUrlRef.current);
+        bundleUrlRef.current = null;
+      }
+    };
+  }, [showBundle, activeYear, dir?.id]);
+
+  useEffect(() => {
+    const syncFs = () => {
+      const fsEl = document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
+      const wrap = bundleViewerRef.current;
+      setBundleFullscreen(Boolean(wrap && fsEl === wrap));
+    };
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFs);
+      document.removeEventListener('webkitfullscreenchange', syncFs);
+    };
+  }, []);
+
+  function toggleBundleFullscreen() {
+    const el = bundleViewerRef.current;
+    if (!el) return;
+    const fsEl = document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
+    try {
+      if (fsEl === el) {
+        if (document.exitFullscreen) void document.exitFullscreen();
+        else if (document.webkitExitFullscreen) void document.webkitExitFullscreen();
+      } else if (el.requestFullscreen) {
+        void el.requestFullscreen();
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    } catch {
+      /* старые браузеры / политика встраивания */
+    }
+  }
 
   const worksHere = useMemo(() => {
     if (!dir) return [];
@@ -456,6 +579,79 @@ export default function ReadingsCatalog() {
                           {worksTitle}
                         </h4>
                         <>
+                          {activeYear && dir?.id && (
+                            <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                              <span className="hint" style={{ margin: 0 }}>
+                                Сборник PDF по секции за {activeYear} год
+                              </span>
+                              <div className="row" style={{ margin: 0 }}>
+                                <button type="button" className="btn" onClick={() => setShowBundle((v) => !v)}>
+                                  {showBundle ? 'Скрыть' : 'Показать'}
+                                </button>
+                                <a
+                                  className="btn btn-primary"
+                                  href={buildApiUrl(
+                                    `/api/works/approved/bundle?year=${encodeURIComponent(String(activeYear))}&directionId=${encodeURIComponent(String(dir.id))}`
+                                  )}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  Скачать PDF
+                                </a>
+                              </div>
+                            </div>
+                          )}
+                          {showBundle && activeYear && dir?.id && (
+                            <div className="card" style={{ marginTop: 12 }}>
+                              {bundleLoading && (
+                                <>
+                                  <h4 style={{ marginTop: 0 }}>Просмотр сборника</h4>
+                                  <p className="hint">Загрузка PDF…</p>
+                                </>
+                              )}
+                              {bundleErr && (
+                                <>
+                                  <h4 style={{ marginTop: 0 }}>Просмотр сборника</h4>
+                                  <p className="hint" role="alert">
+                                    {bundleErr}
+                                  </p>
+                                </>
+                              )}
+                              {bundleBlobUrl && !bundleLoading && (
+                                <div className="readings-bundle-shell" ref={bundleViewerRef}>
+                                  <div className="readings-bundle-top">
+                                    <h4 style={{ marginTop: 0, marginBottom: 0 }}>Просмотр сборника</h4>
+                                    <button
+                                      type="button"
+                                      className="readings-bundle-fs-btn"
+                                      onClick={toggleBundleFullscreen}
+                                      aria-pressed={bundleFullscreen}
+                                      title={
+                                        bundleFullscreen
+                                          ? 'Выйти из полного экрана (Esc)'
+                                          : 'Полный экран'
+                                      }
+                                      aria-label={
+                                        bundleFullscreen
+                                          ? 'Выйти из полноэкранного просмотра PDF'
+                                          : 'Просмотр PDF на весь экран'
+                                      }
+                                    >
+                                      {bundleFullscreen ? <ExitFullscreenIcon /> : <EnterFullscreenIcon />}
+                                    </button>
+                                  </div>
+                                  <div className="readings-bundle-frame-wrap">
+                                    <iframe
+                                      className="readings-bundle-frame"
+                                      title="Сборник одобренных работ"
+                                      src={bundleBlobUrl}
+                                      allow="fullscreen"
+                                    />
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
                           <div className="readings-toolbar">
                             <div className="readings-toolbar-item" style={{ minWidth: 220 }}>
                               <label htmlFor="works-query">Фильтр</label>

@@ -2,6 +2,7 @@ package ru.zvorykin.readings.repository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -42,6 +43,11 @@ public interface WorkRepository extends JpaRepository<Work, Long> {
 
     @Query("SELECT w FROM Work w WHERE w.status = 'APPROVED'")
     List<Work> findAllApproved();
+
+    /** Для сборника: сразу подгружаем автора и секцию (и не смешиваем с join fetch коллекций). */
+    @EntityGraph(attributePaths = {"author", "direction"})
+    @Query("SELECT w FROM Work w WHERE w.status = 'APPROVED'")
+    List<Work> findAllApprovedFetchAuthorAndDirection();
 
     @Query("""
             SELECT w FROM Work w

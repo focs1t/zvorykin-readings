@@ -95,6 +95,13 @@
             <version>2.3.0</version>
         </dependency>
 
+        <!-- PDF merge (bundle of approved works) -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>2.0.31</version>
+        </dependency>
+
         <!-- Test -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

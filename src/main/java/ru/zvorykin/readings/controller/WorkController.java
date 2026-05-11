@@ -11,6 +11,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -91,6 +92,20 @@ public class WorkController {
     @Operation(summary = "Получить все одобренные работы (публичный список)")
     public List<WorkResponse> getApprovedWorks() {
         return workService.getApprovedWorks();
+    }
+
+    @GetMapping("/approved/bundle")
+    @Operation(summary = "Скачать сборник PDF из всех одобренных работ за год")
+    public ResponseEntity<Resource> downloadApprovedBundle(@RequestParam("year") int year,
+                                                          @RequestParam("directionId") Long directionId,
+                                                          @RequestParam(value = "inline", required = false, defaultValue = "false") boolean inline) {
+        byte[] pdf = workService.buildApprovedWorksBundlePdf(year, directionId);
+        String filename = "approved_works_" + year + "_direction_" + directionId + ".pdf";
+        Resource resource = new ByteArrayResource(pdf);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, (inline ? "inline" : "attachment") + "; filename=\"" + filename + "\"")
+                .body(resource);
     }
 
     @GetMapping("/coauthors/search")

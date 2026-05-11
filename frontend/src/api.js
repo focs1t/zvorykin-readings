@@ -1,5 +1,11 @@
 const BASE = import.meta.env.VITE_API_BASE ?? '';
 
+/** Полный URL к API (учитывает `VITE_API_BASE` в проде). */
+export function buildApiUrl(path) {
+  const p = path.startsWith('/') ? path : `/${path}`;
+  return `${BASE}${p}`;
+}
+
 export function getStoredToken() {
   return localStorage.getItem('zv_token');
 }
@@ -117,6 +123,35 @@ export async function fetchPublicWorkFileBlob(workId) {
   if (!res.ok) {
     const text = await res.text();
     throw new Error(text || `HTTP ${res.status}`);
+  }
+  return res.blob();
+}
+
+/**
+ * Сборник одобренных PDF по секции и году (публичный endpoint).
+ * @returns {Promise<Blob>}
+ */
+export async function fetchApprovedBundleBlob(year, directionId, { inline = true } = {}) {
+  const params = new URLSearchParams({
+    year: String(year),
+    directionId: String(directionId),
+  });
+  if (inline) params.set('inline', 'true');
+  const url = `${BASE}/api/works/approved/bundle?${params}`;
+  const headers = new Headers();
+  const token = getStoredToken();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  const res = await fetch(url, { headers });
+  if (!res.ok) {
+    const text = await res.text();
+    let msg = text || `HTTP ${res.status}`;
+    try {
+      const j = JSON.parse(text);
+      if (j?.message) msg = j.message;
+    } catch {
+      /* не JSON */
+    }
+    throw new Error(msg);
   }
   return res.blob();
 }

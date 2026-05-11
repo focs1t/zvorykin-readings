@@ -478,6 +478,19 @@ button {
   background: #fff;
 }
 
+/* Ссылка, оформленная как кнопка (например «Скачать PDF»): без подчёркивания как у обычного <a> */
+a.btn {
+  display: inline-block;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: center;
+}
+
+a.btn:hover,
+a.btn:focus-visible {
+  text-decoration: none;
+}
+
 .btn-primary {
   background: #1d4ed8;
   color: #fff;
@@ -1453,6 +1466,112 @@ th {
   outline: none;
   border-color: #60a5fa;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+}
+
+/* Шапка + iframe: кнопка полного экрана не внутри iframe — не перекрывает панель просмотрщика PDF */
+.readings-bundle-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.readings-bundle-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.readings-bundle-frame-wrap {
+  position: relative;
+  height: 70vh;
+  min-height: 280px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.readings-bundle-fs-btn {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.readings-bundle-fs-btn:hover {
+  background: #f8fafc;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+
+.readings-bundle-fs-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35);
+}
+
+.readings-bundle-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #f8fafc;
+}
+
+.readings-bundle-shell:fullscreen,
+.readings-bundle-shell:-webkit-full-screen {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  gap: 10px;
+  background: #0f172a;
+}
+
+.readings-bundle-shell:fullscreen .readings-bundle-top h4,
+.readings-bundle-shell:-webkit-full-screen .readings-bundle-top h4 {
+  color: #e2e8f0;
+}
+
+.readings-bundle-shell:fullscreen .readings-bundle-frame-wrap,
+.readings-bundle-shell:-webkit-full-screen .readings-bundle-frame-wrap {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  border-color: rgba(148, 163, 184, 0.25);
+  background: #1e293b;
+}
+
+.readings-bundle-shell:fullscreen .readings-bundle-fs-btn,
+.readings-bundle-shell:-webkit-full-screen .readings-bundle-fs-btn {
+  background: rgba(30, 41, 59, 0.92);
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.35);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.readings-bundle-shell:fullscreen .readings-bundle-fs-btn:hover,
+.readings-bundle-shell:-webkit-full-screen .readings-bundle-fs-btn:hover {
+  background: #334155;
+  color: #fff;
+  border-color: #94a3b8;
 }
 
 .readings-approved-wrap {
