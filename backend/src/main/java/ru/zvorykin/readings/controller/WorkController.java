@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
@@ -27,6 +28,7 @@ import java.net.MalformedURLException;
 import java.nio.file.Path;
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/works")
 @RequiredArgsConstructor
@@ -136,7 +138,10 @@ public class WorkController {
         try {
             Resource resource = new UrlResource(filePath.toUri());
             if (!resource.exists() || !resource.isReadable()) {
-                throw new BusinessException("Файл недоступен");
+                log.warn("Файл работы id={} не найден или не читается: {} (проверьте FILE_UPLOAD_DIR и копирование каталога uploads после переноса)",
+                        workId, filePath.toAbsolutePath());
+                throw new BusinessException(
+                        "Файл недоступен на сервере. Скопируйте каталог загрузок с прежней машины или задайте FILE_UPLOAD_DIR на папку, где лежат файлы.");
             }
 
             return ResponseEntity.ok()
@@ -166,7 +171,10 @@ public class WorkController {
         try {
             Resource resource = new UrlResource(filePath.toUri());
             if (!resource.exists() || !resource.isReadable()) {
-                throw new BusinessException("Файл недоступен");
+                log.warn("Публичная загрузка: файл работы id={} не найден или не читается: {}",
+                        workId, filePath.toAbsolutePath());
+                throw new BusinessException(
+                        "Файл недоступен на сервере. Скопируйте каталог загрузок с прежней машины или задайте FILE_UPLOAD_DIR на папку, где лежат файлы.");
             }
             return ResponseEntity.ok()
                     .contentType(MediaType.APPLICATION_OCTET_STREAM)

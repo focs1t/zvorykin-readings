@@ -7,6 +7,7 @@ import ReadingsCatalog from './pages/ReadingsCatalog.jsx';
 import ProgramCommittee from './pages/ProgramCommittee.jsx';
 import OrganizingCommittee from './pages/OrganizingCommittee.jsx';
 import SoftwareRequirements from './pages/SoftwareRequirements.jsx';
+import MaterialsFormatting from './pages/MaterialsFormatting.jsx';
 import WorkPublicDetail from './pages/WorkPublicDetail.jsx';
 import AdminWorkDetail from './pages/AdminWorkDetail.jsx';
 import Author from './pages/Author.jsx';
@@ -63,6 +64,9 @@ function Layout({ children }) {
                 Материалы конференции
               </button>
               <div className="site-nav-dropdown-menu" role="menu" aria-label="Материалы конференции">
+                <Link role="menuitem" to="/materials-formatting">
+                  Оформление материалов
+                </Link>
                 <Link role="menuitem" to="/program-committee">
                   Программный комитет
                 </Link>
@@ -111,6 +115,10 @@ function Layout({ children }) {
               <span className="site-footer-nav-sep" aria-hidden>
                 ·
               </span>
+              <Link to="/materials-formatting">Оформление материалов</Link>
+              <span className="site-footer-nav-sep" aria-hidden>
+                ·
+              </span>
               <Link to="/program-committee">Программный комитет</Link>
               <span className="site-footer-nav-sep" aria-hidden>
                 ·
@@ -140,6 +148,7 @@ export default function App() {
         <Route path="/program-committee" element={<ProgramCommittee />} />
         <Route path="/organizing-committee" element={<OrganizingCommittee />} />
         <Route path="/software" element={<SoftwareRequirements />} />
+        <Route path="/materials-formatting" element={<MaterialsFormatting />} />
         <Route path="/login" element={<OpenAuthModalThenHome mode="login" />} />
         <Route path="/register" element={<OpenAuthModalThenHome mode="register" />} />
         <Route path="/works/:workId" element={<WorkPublicDetail />} />

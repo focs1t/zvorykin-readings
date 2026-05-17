@@ -4,6 +4,7 @@
 
 | Каталог | Описание |
 |--------|----------|
+| [`uploads/`](uploads/) | Файлы работ (PDF и т.д.): по умолчанию backend пишет сюда при запуске из `backend/` (`../uploads`). См. [backend/README.md](backend/README.md). |
 | [`backend/`](backend/) | REST API, PostgreSQL, Flyway, JWT. Подробности — [backend/README.md](backend/README.md). |
 | [`frontend/`](frontend/) | SPA, прокси на API в dev. Подробности — [frontend/README.md](frontend/README.md). |
 | [`scripts/`](scripts/) | `start-backend.cmd`, `start-frontend.cmd` — быстрый запуск из Windows (нужны установленные Java, Maven, Node.js — см. ниже). |

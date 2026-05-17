@@ -54,10 +54,12 @@ D:\projects\zvorykin-readings\backend\src\main\java\ru\zvorykin\readings\control
 D:\projects\zvorykin-readings\backend\src\main\java\ru\zvorykin\readings\domain\entity\User.java
 D:\projects\zvorykin-readings\backend\src\main\java\ru\zvorykin\readings\repository\CommitteeEntryRepository.java
 D:\projects\zvorykin-readings\backend\src\main\java\ru\zvorykin\readings\repository\DirectionRepository.java
+D:\projects\zvorykin-readings\backend\src\main\java\ru\zvorykin\readings\config\MissingWorkFilePlaceholderInitializer.java
 D:\projects\zvorykin-readings\backend\src\main\java\ru\zvorykin\readings\service\ThesisService.java
 D:\projects\zvorykin-readings\backend\src\main\java\ru\zvorykin\readings\exception\GlobalExceptionHandler.java
 D:\projects\zvorykin-readings\backend\src\main\java\ru\zvorykin\readings\dto\request\ReviewDecisionRequest.java
 D:\projects\zvorykin-readings\backend\src\main\java\ru\zvorykin\readings\domain\enums\CommitteeType.java
+D:\projects\zvorykin-readings\backend\src\main\java\ru\zvorykin\readings\util\MinimalPdf.java
 D:\projects\zvorykin-readings\backend\src\main\java\ru\zvorykin\readings\repository\ConferenceRepository.java
 D:\projects\zvorykin-readings\backend\src\main\java\ru\zvorykin\readings\controller\AuthController.java
 D:\projects\zvorykin-readings\backend\src\main\java\ru\zvorykin\readings\controller\ReadingsScheduleController.java

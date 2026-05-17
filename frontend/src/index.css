@@ -2440,10 +2440,10 @@ th {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 10px 14px;
+  gap: 7px 11px;
   margin-bottom: 1.5rem;
-  padding: 12px 16px;
-  font-size: 0.88rem;
+  padding: 10px 14px;
+  font-size: clamp(0.74rem, 0.35rem + 0.55vw, 0.86rem);
   background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
@@ -2453,26 +2453,26 @@ th {
   font-weight: 600;
   color: #374151;
   white-space: nowrap;
+  flex: 0 0 auto;
+  line-height: 1.35;
 }
 
 .home-conf-strip-links {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 10px 14px;
-  min-width: 0;
-  flex: 1 1 auto;
+  gap: 4px 6px;
+  flex: 0 0 auto;
+  justify-content: flex-end;
 }
 
 .home-conf-strip-links a {
-  flex: 1 1 0;
-  min-width: 0;
-  text-align: center;
+  flex: 0 0 auto;
   font-weight: 500;
   text-decoration: none;
+  text-align: center;
+  color: #1d4ed8;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .home-conf-strip-links a:hover {
@@ -2480,6 +2480,7 @@ th {
 }
 
 .home-conf-strip-sep {
+  flex: 0 0 auto;
   color: #d1d5db;
   user-select: none;
 }

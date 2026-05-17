@@ -79,6 +79,10 @@ export default function Home() {
       <div className="home-conf-strip" role="navigation" aria-label="Материалы конференции МИ ВлГУ">
         <span className="home-conf-strip-label">Материалы конференции:</span>
         <div className="home-conf-strip-links">
+          <Link to="/materials-formatting">Оформление материалов</Link>
+          <span className="home-conf-strip-sep" aria-hidden>
+            ·
+          </span>
           <Link to="/program-committee">Программный комитет</Link>
           <span className="home-conf-strip-sep" aria-hidden>
             ·

@@ -85,6 +85,7 @@ ru\zvorykin\readings\domain\entity\Thesis.class
 ru\zvorykin\readings\domain\entity\User.class
 ru\zvorykin\readings\domain\entity\Thesis$ThesisBuilder.class
 ru\zvorykin\readings\repository\ConferenceRepository.class
+ru\zvorykin\readings\config\MissingWorkFilePlaceholderInitializer.class
 ru\zvorykin\readings\security\JwtAuthenticationFilter.class
 ru\zvorykin\readings\domain\entity\CommitteeEntry$CommitteeEntryBuilder.class
 ru\zvorykin\readings\service\FileStorageService.class
@@ -92,6 +93,7 @@ ru\zvorykin\readings\security\SecurityUtils.class
 ru\zvorykin\readings\domain\enums\CommitteeType.class
 ru\zvorykin\readings\domain\entity\Conference.class
 ru\zvorykin\readings\dto\request\CommitteeSaveRequest.class
+ru\zvorykin\readings\util\MinimalPdf.class
 ru\zvorykin\readings\ZvorykinReadingsApplication.class
 ru\zvorykin\readings\controller\CommitteeController.class
 ru\zvorykin\readings\service\CommitteeService.class

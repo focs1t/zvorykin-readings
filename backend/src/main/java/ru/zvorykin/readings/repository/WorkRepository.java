@@ -60,6 +60,13 @@ public interface WorkRepository extends JpaRepository<Work, Long> {
 
     List<Work> findAllByConferenceId(Long conferenceId);
 
+    @Query("""
+            SELECT w FROM Work w
+            WHERE w.filePath IS NOT NULL AND TRIM(w.filePath) <> ''
+            ORDER BY w.id ASC
+            """)
+    List<Work> findAllWithStoredFilename();
+
     Page<Work> findAll(Pageable pageable);
 
     boolean existsByAuthor_IdAndConferenceId(Long authorId, Long conferenceId);

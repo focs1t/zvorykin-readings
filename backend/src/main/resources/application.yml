@@ -44,7 +44,10 @@ app:
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}  # 24 часа
 
   file-storage:
-    upload-dir: ${FILE_UPLOAD_DIR:./uploads}
+    # Пусто или AUTO: если процесс запущен из каталога backend — ../uploads (корень монорепо), иначе ./uploads.
+    upload-dir: ${FILE_UPLOAD_DIR:AUTO}
+    # Только локально: если в БД есть file_path, а файла нет — создать минимальный PDF (см. README).
+    placeholder-if-missing: ${APP_PLACEHOLDER_MISSING_WORK_FILES:false}
 
   admin:
     email: ${ADMIN_EMAIL:admin@zvorykin.ru}
